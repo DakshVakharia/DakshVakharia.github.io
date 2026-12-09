@@ -316,6 +316,13 @@
       transition: border-color .4s, box-shadow .4s; scroll-margin: 24px;
     }
     .traj-card { aspect-ratio: 1 / 1; }
+    .traj { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 28px; align-items: start; }
+    .traj-map { max-width: none; aspect-ratio: auto; height: 560px; margin: 0; grid-column: 1; grid-row: 1 / span 2; }
+    .traj-hint { grid-column: 2; grid-row: 1; margin: 0; align-self: end; }
+    .traj-side { min-width: 0; grid-column: 2; grid-row: 2; }
+    .traj-blocks { max-width: 620px; }
+    .exp-toggle { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ac); background: var(--ad); border: 1px solid var(--br); border-radius: 4px; padding: 5px 10px; cursor: pointer; margin-bottom: 12px; }
+    .traj:not(.show-all) .traj-card:not(.is-active) { display: none; }
     .traj-card.flash { border-color: var(--ac); box-shadow: 0 0 0 1px var(--ac), 0 0 24px var(--ag); }
     .traj-card > *:not(.tc-bg) { position: relative; z-index: 1; }
     .tc-bg-contain { -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.35) 0%, #000 45%); mask-image: linear-gradient(90deg, rgba(0,0,0,.35) 0%, #000 45%); }
@@ -385,6 +392,7 @@
     .pj-case { display: grid; gap: 8px; margin: 0 0 16px; font-size: 13.5px; line-height: 1.6; color: rgba(180,215,235,0.85); }
     .pj-case span { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--ac); margin-right: 8px; }
     @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .traj-blocks { grid-template-columns: 1fr; } }
+      @media (max-width: 900px) { .traj { grid-template-columns: 1fr; } .traj-map { grid-column: 1; grid-row: auto; height: 520px; } .traj-hint, .traj-side { grid-column: 1; grid-row: auto; } }
   </style>
 
   </head>
@@ -536,7 +544,7 @@
           <div class="tw-end tw-cap" style="left:10%;top:4%;"><span class="tw-dot"></span><span class="tw-lbl tw-now-l">NOW</span></div>
         </div>
         <p class="traj-hint">Click a stop to jump to its details</p>
-        <div class="traj-blocks" id="traj-blocks"></div>
+        <div class="traj-side"><button class="exp-toggle" type="button" id="exp-toggle-all">Show all roles (5)</button><div class="traj-blocks" id="traj-blocks"></div></div>
       </div>
     </section>
 
@@ -1002,10 +1010,18 @@
     if (navigator.clipboard) navigator.clipboard.writeText('daksh.vakharia@study.thws.de').then(done, done); else done();
   });
 
+  function setActiveRole(i) {
+    document.querySelectorAll('#traj-blocks .traj-card').forEach(c => c.classList.toggle('is-active', c.id === 'traj-b' + i));
+  }
+  document.getElementById('exp-toggle-all').addEventListener('click', e => {
+    const on = e.currentTarget.closest('.traj').classList.toggle('show-all');
+    e.currentTarget.textContent = on ? 'Focus selected role' : 'Show all roles (5)';
+  });
   const wrap = document.getElementById('traj-blocks');
   const btns = [...document.querySelectorAll('.tw[data-i]')];
   const order = [4,3,2,1,0];
   wrap.innerHTML = order.map(i => { const r = ROLES[i]; return `<article class="traj-card" id="traj-b${i}"><div class="tc-top"><div><div class="tc-title">${r.title}</div><div class="tc-org">${r.org}</div></div><div class="tc-per">${r.per}</div></div><ul class="tc-list">${r.bul.map(b => `<li>${b}</li>`).join('')}</ul>${r.media ? `<div class="tc-bg${r.media.fit === 'contain' ? ' tc-bg-contain' : ''}" aria-hidden="true">${r.media.type === 'video' ? `<video src="${r.media.src}" autoplay muted loop playsinline></video>` : `<img src="${r.media.src}" alt="" loading="lazy">`}</div>` : ''}${SKILLS[i] ? `<button class="tc-skills" type="button" data-i="${i}">Skills used →</button>` : ''}</article>`; }).join('');
+  setActiveRole(4);
   const panel = document.getElementById('main-panel');
   let litTimer;
   function clearSkillsFocus() {
@@ -1035,7 +1051,7 @@
     const i = +b.dataset.i;
     btns.forEach(x => x.classList.toggle('on', x === b));
     const el = document.getElementById('traj-b' + i);
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setActiveRole(i);
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
     setTimeout(() => el.classList.remove('flash'), 1800);
   }));
