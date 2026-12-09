@@ -308,13 +308,14 @@
     .tw:hover .tw-name, .tw:hover .tw-sub, .tw:hover .tw-per, .tw:focus-visible .tw-name { color: #ffffff; }
     .traj { container-type: inline-size; }
     .traj-hint { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 1px; color: rgba(120,170,200,0.75); margin: -6px 0 14px; }
-    .traj-blocks { display: grid; grid-template-columns: 1fr; gap: 14px; max-width: 960px; }
+    .traj-blocks { display: grid; grid-template-columns: 1fr; gap: 14px; max-width: 620px; }
     .traj-card {
       position: relative; overflow: hidden; isolation: isolate;
       display: flex; flex-direction: column;
       border: 1px solid var(--br); background: var(--cb); border-radius: 8px; padding: 18px 22px;
       transition: border-color .4s, box-shadow .4s; scroll-margin: 24px;
     }
+    .traj-card { aspect-ratio: 1 / 1; }
     .traj-card.flash { border-color: var(--ac); box-shadow: 0 0 0 1px var(--ac), 0 0 24px var(--ag); }
     .traj-card > *:not(.tc-bg) { position: relative; z-index: 1; }
     .tc-bg-contain { -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.35) 0%, #000 45%); mask-image: linear-gradient(90deg, rgba(0,0,0,.35) 0%, #000 45%); }
@@ -334,9 +335,7 @@
     .tc-list li { font-size: 13.5px; line-height: 1.6; color: rgba(180,215,235,0.85); padding-left: 16px; position: relative; }
     .tc-list li::before { content: ''; position: absolute; left: 0; top: 9px; width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--ac); }
     @container (min-width: 660px) {
-      .traj-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .traj-card { min-height: 390px; }
-    }
+      }
     @media (max-width: 740px) { .tw-name { font-size: 9px; } .tw-sub { font-size: 8px; } .tw-per { display: none; } }
 
     .tc-skills { align-self: flex-start; margin-top: auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.5px; color: var(--ac); background: var(--ad); border: 1px solid var(--br); border-radius: 4px; padding: 7px 12px; cursor: pointer; transition: background .2s, color .2s; }
@@ -378,13 +377,6 @@
     .hs-v { color: var(--tx); text-align: right; }
     .hs-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
     .hs-tag { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--ac); border: 1px solid var(--br); border-radius: 4px; padding: 2px 6px; }
-    .traj { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 28px; align-items: start; }
-    .traj-map { max-width: none; aspect-ratio: auto; height: 560px; margin: 0; }
-    .traj-map { grid-column: 1; grid-row: 1 / span 2; }
-    .traj-hint { grid-column: 2; grid-row: 1; margin: 0; align-self: end; }
-    .traj-side { min-width: 0; grid-column: 2; grid-row: 2; }
-    .traj-blocks { max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .traj-card { min-height: 390px; }
     .pj-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 16px; }
     .pj-filter { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--tm); background: none; border: 1px solid var(--br); border-radius: 4px; padding: 4px 9px; cursor: pointer; }
     .pj-filter.on { background: var(--ad); color: var(--ac); border-color: var(--ac); }
@@ -392,7 +384,7 @@
     .pj-card.pj-hidden { display: none; }
     .pj-case { display: grid; gap: 8px; margin: 0 0 16px; font-size: 13.5px; line-height: 1.6; color: rgba(180,215,235,0.85); }
     .pj-case span { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--ac); margin-right: 8px; }
-    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .traj { grid-template-columns: 1fr; } .traj-map { grid-column: 1; grid-row: auto; height: 520px; } .traj-hint { grid-column: 1; grid-row: auto; } .traj-side { grid-column: 1; grid-row: auto; } .traj-blocks { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .traj-blocks { grid-template-columns: 1fr; } }
   </style>
 
   </head>
@@ -544,7 +536,7 @@
           <div class="tw-end tw-cap" style="left:10%;top:4%;"><span class="tw-dot"></span><span class="tw-lbl tw-now-l">NOW</span></div>
         </div>
         <p class="traj-hint">Click a stop to jump to its details</p>
-        <div class="traj-side"><div class="traj-blocks" id="traj-blocks"></div></div>
+        <div class="traj-blocks" id="traj-blocks"></div>
       </div>
     </section>
 
@@ -1000,9 +992,6 @@
     else el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function setActiveRole(i) {
-    document.querySelectorAll('#traj-blocks .traj-card').forEach(c => c.classList.toggle('is-active', c.id === 'traj-b' + i));
-  }
 
   document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => {
     const el = document.getElementById(b.dataset.nav); if (el) scrollToEl(el);
@@ -1017,7 +1006,6 @@
   const btns = [...document.querySelectorAll('.tw[data-i]')];
   const order = [4,3,2,1,0];
   wrap.innerHTML = order.map(i => { const r = ROLES[i]; return `<article class="traj-card" id="traj-b${i}"><div class="tc-top"><div><div class="tc-title">${r.title}</div><div class="tc-org">${r.org}</div></div><div class="tc-per">${r.per}</div></div><ul class="tc-list">${r.bul.map(b => `<li>${b}</li>`).join('')}</ul>${r.media ? `<div class="tc-bg${r.media.fit === 'contain' ? ' tc-bg-contain' : ''}" aria-hidden="true">${r.media.type === 'video' ? `<video src="${r.media.src}" autoplay muted loop playsinline></video>` : `<img src="${r.media.src}" alt="" loading="lazy">`}</div>` : ''}${SKILLS[i] ? `<button class="tc-skills" type="button" data-i="${i}">Skills used →</button>` : ''}</article>`; }).join('');
-  setActiveRole(4);
   const panel = document.getElementById('main-panel');
   let litTimer;
   function clearSkillsFocus() {
@@ -1047,7 +1035,7 @@
     const i = +b.dataset.i;
     btns.forEach(x => x.classList.toggle('on', x === b));
     const el = document.getElementById('traj-b' + i);
-    setActiveRole(i);
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
     setTimeout(() => el.classList.remove('flash'), 1800);
   }));
