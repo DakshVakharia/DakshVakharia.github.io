@@ -323,6 +323,12 @@
     .traj-blocks { max-width: 620px; }
     .exp-toggle { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ac); background: var(--ad); border: 1px solid var(--br); border-radius: 4px; padding: 5px 10px; cursor: pointer; margin-bottom: 12px; }
     .traj:not(.show-all) .traj-card:not(.is-active) { display: none; }
+    .traj.show-all { grid-template-columns: minmax(0, 1fr); }
+    .traj.show-all .traj-map, .traj.show-all .traj-hint { display: none; }
+    .traj.show-all .traj-side { grid-column: 1; grid-row: 1; }
+    .traj.show-all .traj-card { aspect-ratio: auto; min-height: 500px; overflow: visible; }
+    .traj.show-all .tc-bg { overflow: hidden; border-radius: 8px; }
+    .traj.show-all .traj-blocks { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .traj-card.flash { border-color: var(--ac); box-shadow: 0 0 0 1px var(--ac), 0 0 24px var(--ag); }
     .traj-card > *:not(.tc-bg) { position: relative; z-index: 1; }
     .tc-bg-contain { -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.35) 0%, #000 45%); mask-image: linear-gradient(90deg, rgba(0,0,0,.35) 0%, #000 45%); }
