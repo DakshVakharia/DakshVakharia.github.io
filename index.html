@@ -383,9 +383,8 @@
     .traj-map { grid-column: 1; grid-row: 1 / span 2; }
     .traj-hint { grid-column: 2; grid-row: 1; margin: 0; align-self: end; }
     .traj-side { min-width: 0; grid-column: 2; grid-row: 2; }
-    .traj-blocks { max-width: none; }
-    .exp-toggle { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ac); background: var(--ad); border: 1px solid var(--br); border-radius: 4px; padding: 5px 10px; cursor: pointer; margin-bottom: 12px; }
-    .traj:not(.show-all) .traj-card:not(.is-active) { display: none; }
+    .traj-blocks { max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .traj-card { min-height: 390px; }
     .pj-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 16px; }
     .pj-filter { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--tm); background: none; border: 1px solid var(--br); border-radius: 4px; padding: 4px 9px; cursor: pointer; }
     .pj-filter.on { background: var(--ad); color: var(--ac); border-color: var(--ac); }
@@ -393,7 +392,7 @@
     .pj-card.pj-hidden { display: none; }
     .pj-case { display: grid; gap: 8px; margin: 0 0 16px; font-size: 13.5px; line-height: 1.6; color: rgba(180,215,235,0.85); }
     .pj-case span { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--ac); margin-right: 8px; }
-    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .traj { grid-template-columns: 1fr; } .traj-map { grid-column: 1; grid-row: auto; height: 520px; } .traj-hint { grid-column: 1; grid-row: auto; } .traj-side { grid-column: 1; grid-row: auto; } }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .traj { grid-template-columns: 1fr; } .traj-map { grid-column: 1; grid-row: auto; height: 520px; } .traj-hint { grid-column: 1; grid-row: auto; } .traj-side { grid-column: 1; grid-row: auto; } .traj-blocks { grid-template-columns: 1fr; } }
   </style>
 
   </head>
@@ -545,7 +544,7 @@
           <div class="tw-end tw-cap" style="left:10%;top:4%;"><span class="tw-dot"></span><span class="tw-lbl tw-now-l">NOW</span></div>
         </div>
         <p class="traj-hint">Click a stop to jump to its details</p>
-        <div class="traj-side"><button class="exp-toggle" type="button" id="exp-toggle-all">Show all roles (5)</button><div class="traj-blocks" id="traj-blocks"></div></div>
+        <div class="traj-side"><div class="traj-blocks" id="traj-blocks"></div></div>
       </div>
     </section>
 
@@ -1004,11 +1003,6 @@
   function setActiveRole(i) {
     document.querySelectorAll('#traj-blocks .traj-card').forEach(c => c.classList.toggle('is-active', c.id === 'traj-b' + i));
   }
-
-  document.getElementById('exp-toggle-all').addEventListener('click', e => {
-    const on = e.currentTarget.closest('.traj').classList.toggle('show-all');
-    e.currentTarget.textContent = on ? 'Focus selected role' : 'Show all roles (' + document.querySelectorAll('#traj-blocks .traj-card').length + ')';
-  });
 
   document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => {
     const el = document.getElementById(b.dataset.nav); if (el) scrollToEl(el);
