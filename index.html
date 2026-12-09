@@ -676,7 +676,7 @@
           <div class="pj-foot"><div class="pj-tech"><span class="pj-t">ROS</span><span class="pj-t">C++</span><span class="pj-t">Python</span><span class="pj-t">YOLO</span><span class="pj-t">RGB-D</span><span class="pj-t">Point clouds</span></div></div>
         </div>
         <div class="pj-card" data-project="cobotsim">
-          <div class="pj-org">Simulation · GitHub</div>
+          <div class="pj-org">Simulation · GitHub · ● Ongoing</div>
           <div class="pj-title">MuJoCo Simulation of a Cobot Workbench</div>
           <div class="pj-media"><img src="media/cobot-sim.jpg" alt="MuJoCo simulation of the UR5e workcell next to RViz"></div>
           <div class="pj-desc">A simulated UR5e workcell that publishes the same ROS topics as the real robot and RGB-D camera, so planning and perception code runs unchanged against it.</div>
@@ -686,7 +686,7 @@
           <div class="pj-org">Simulation · GitHub</div>
           <div class="pj-title">MuJoCo ConeVision Sim</div>
           <div class="pj-media"><image-slot id="pj-conesim" style="width:100%;height:100%;display:block;" shape="rounded" radius="6" placeholder="Drop a picture"></image-slot></div>
-          <div class="pj-desc">A camera-perception simulator for a vehicle whose only sensor is one monocular camera, with exact ground truth for every frame.</div>
+          <div class="pj-desc">A MuJoCo test bench for a camera-only race car: it makes random cone tracks, drives a car round them and publishes camera, IMU and noisy detections over ROS, so the depth pipeline runs without the real car.</div>
           <div class="pj-foot"><div class="pj-tech"><span class="pj-t">C++</span><span class="pj-t">Python</span><span class="pj-t">MuJoCo</span><span class="pj-t">ROS Noetic</span></div><a class="pj-link" href="https://github.com/DakshVakharia/MuJoCo-ConeVision-Sim" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="pj-card" data-project="mono">
@@ -803,7 +803,107 @@
 
 // ── Project Modal ──────────────────────────────────────────────
 (function() {
-  const PROJECTS = {"idmp": {"media": [{"src":"media/idmp-hover.mp4","caption":"Hover test with IDMP"},{"src":"media/idmp-run1.mp4","caption":"IDMP test run 1"},{"src":"media/idmp-run2.mp4","caption":"IDMP test run 2"}], "org": "ttz Kitzingen · Industry 5.0", "title": "Semantics for IDMP", "tech": ["ROS", "C++", "Python", "YOLO", "RGB-D", "Point clouds"], "details": "IDMP (Interactive Distance Field Mapping and Planning) is an open-source framework for safe human–robot collaboration in shared industrial workspaces, developed in cooperation with UTS Sydney. My work adds semantic perception on top of it: RGB-D cameras and a trained detection model tell the robot what is around it, so the robot can treat people and objects on the workbench differently. Runs on UR5e and Neura Maira 7 cobots under ROS and ROS2.", "link": null}, "cobotsim": {"org": "Simulation · GitHub", "title": "MuJoCo Simulation of a Cobot Workbench", "tech": ["Python", "MuJoCo 3", "ROS Noetic", "NumPy", "Trimesh"], "details": "One physics world serves both the arm and the RGB-D camera, so what the camera sees always matches where the arm is. Real contact physics, a human figure reaching into the shared workspace, movable clutter, depth noise modelled on the real camera and correct optical-frame conventions. Joint states at 125 Hz, camera at 15 Hz. Every script has a self-check mode that verifies the model and ROS interface without launching anything.", "link": "https://github.com/DakshVakharia/Simulation-of-cobot-workbench"}, "conesim": {"org": "Simulation · GitHub", "title": "MuJoCo ConeVision Sim", "tech": ["C++", "Python", "MuJoCo", "ROS Noetic"], "details": "Generates a random cone track in Formula Student Driverless style, builds a MuJoCo scene with cones, trees and roadside objects, drives an open-wheel car around it and publishes the camera feed and exact, occlusion-aware bounding boxes over ROS, with an optional detector-noise model. A C++ node handles 720p at 120 fps. Its output plugs straight into my monocular depth perception package.", "link": "https://github.com/DakshVakharia/MuJoCo-ConeVision-Sim"}, "mono": {"org": "Formula Student Driverless", "title": "Monocular Depth Perception", "tech": ["ROS", "Python", "OpenCV", "ArUco"], "details": "Several monocular depth approaches were evaluated; a homography-based one was chosen for robustness and low compute cost on the car. The camera is calibrated with four ArUco markers and the homography stored in a reusable YAML file. A ROS node subscribes to the car’s live pitch and roll and keeps the ground-plane projection valid while the car moves, localising cones in the vehicle frame and drawing a bird’s-eye view for monitoring.", "link": "https://github.com/DakshVakharia/Monocular-Depth-perception-for-Cones"}, "drone": {"org": "Upcoming", "title": "IDMP on a Drone for Site Inspection", "tech": ["IDMP", "Drone"], "details": "An upcoming project: taking IDMP from a fixed robot arm to a drone, for site inspection. Details will follow as the project starts.", "link": null}, "carbon": {"org": "Formula Student Electrical", "title": "Carbon Fibre Logger Housing", "tech": ["Autodesk Inventor", "Carbon fibre", "3D printing"], "details": "Enclosure designed in CAD and produced in carbon fibre, laminated over a 3D-printed mould.", "link": null}, "harness": {"org": "Formula Student Electrical", "title": "HV/LV Cable Harness", "tech": ["Autodesk Inventor", "HV/LV systems", "Crimping", "Soldering"], "details": "Complete high- and low-voltage harness: modelled in Autodesk Inventor Professional, then measured, cut, crimped, soldered and installed in the car with correct earthing.", "link": null}};
+  const PROJECTS = {
+  "idmp": {
+    "media": [
+      {
+        "src": "media/idmp-hover.mp4",
+        "caption": "Hover test with IDMP"
+      },
+      {
+        "src": "media/idmp-run1.mp4",
+        "caption": "IDMP test run 1"
+      },
+      {
+        "src": "media/idmp-run2.mp4",
+        "caption": "IDMP test run 2"
+      }
+    ],
+    "org": "ttz Kitzingen · Industry 5.0",
+    "title": "Semantics for IDMP",
+    "tech": [
+      "ROS",
+      "C++",
+      "Python",
+      "YOLO",
+      "RGB-D",
+      "Point clouds"
+    ],
+    "details": "IDMP (Interactive Distance Field Mapping and Planning) is an open-source framework for safe human–robot collaboration in shared industrial workspaces, developed in cooperation with UTS Sydney. My work adds semantic perception on top of it: RGB-D cameras and a trained detection model tell the robot what is around it, so the robot can treat people and objects on the workbench differently. Runs on UR5e and Neura Maira 7 cobots under ROS and ROS2.",
+    "link": null
+  },
+  "cobotsim": {
+    "org": "Simulation · GitHub",
+    "title": "MuJoCo Simulation of a Cobot Workbench",
+    "tech": [
+      "Python",
+      "MuJoCo 3",
+      "ROS Noetic",
+      "NumPy",
+      "Trimesh"
+    ],
+    "details": "One physics world serves both the arm and the RGB-D camera, so what the camera sees always matches where the arm is. Real contact physics, a human figure reaching into the shared workspace, movable clutter, depth noise modelled on the real camera and correct optical-frame conventions. Joint states at 125 Hz, camera at 15 Hz. Every script has a self-check mode that verifies the model and ROS interface without launching anything.",
+    "link": "https://github.com/DakshVakharia/Simulation-of-cobot-workbench"
+  },
+  "conesim": {
+    "org": "Simulation · GitHub · ● Ongoing",
+    "title": "MuJoCo ConeVision Sim",
+    "tech": [
+      "C++",
+      "Python",
+      "MuJoCo",
+      "ROS Noetic",
+      "OpenCV"
+    ],
+    "details": "ConeVision Sim is a test bench I built for the Formula Student Driverless car, whose only sensor is a single camera. It's a MuJoCo simulator that makes up random cone tracks, drives a car around them and publishes synchronised camera and IMU data over ROS Noetic, together with bounding boxes that have realistic noise and occlusion. It matches the inputs of our monocular depth stack, so the whole perception pipeline can run without the real car. Good for development, regression tests and generating datasets, with exact ground truth on every frame. What's in it: random cone tracks with trees and roadside clutter; a camera and IMU suite with adjustable frame rate and JPEG compression, plus optional ground-truth odometry; a detector-noise model (box jitter, dropouts, latency); pitch and roll body motion to exercise the tilt compensation; full camera intrinsics and extrinsics mapped into MuJoCo, exporting the exact ground-plane homography; segmentation-based occlusion-aware boxes with YOLO-format dataset export; raw and compressed ROS streams plus Foxglove markers. A C++ rendering backend runs 720p at 120 fps (about 4.4 ms a frame), and golden-file tests show C++ and Python agree to 0 px, backed by a pytest suite. Config is YAML, it renders headless on Linux via EGL, and vendored code and CC0 assets are properly credited. Still being worked on.",
+    "link": "https://github.com/DakshVakharia/MuJoCo-ConeVision-Sim"
+  },
+  "mono": {
+    "org": "Formula Student Driverless",
+    "title": "Monocular Depth Perception",
+    "tech": [
+      "ROS",
+      "Python",
+      "OpenCV",
+      "ArUco"
+    ],
+    "details": "Several monocular depth approaches were evaluated; a homography-based one was chosen for robustness and low compute cost on the car. The camera is calibrated with four ArUco markers and the homography stored in a reusable YAML file. A ROS node subscribes to the car’s live pitch and roll and keeps the ground-plane projection valid while the car moves, localising cones in the vehicle frame and drawing a bird’s-eye view for monitoring.",
+    "link": "https://github.com/DakshVakharia/Monocular-Depth-perception-for-Cones"
+  },
+  "drone": {
+    "org": "Upcoming",
+    "title": "IDMP on a Drone for Site Inspection",
+    "tech": [
+      "IDMP",
+      "Drone"
+    ],
+    "details": "An upcoming project: taking IDMP from a fixed robot arm to a drone, for site inspection. Details will follow as the project starts.",
+    "link": null
+  },
+  "carbon": {
+    "org": "Formula Student Electrical",
+    "title": "Carbon Fibre Logger Housing",
+    "tech": [
+      "Autodesk Inventor",
+      "Carbon fibre",
+      "3D printing"
+    ],
+    "details": "Enclosure designed in CAD and produced in carbon fibre, laminated over a 3D-printed mould.",
+    "link": null
+  },
+  "harness": {
+    "org": "Formula Student Electrical",
+    "title": "HV/LV Cable Harness",
+    "tech": [
+      "Autodesk Inventor",
+      "HV/LV systems",
+      "Crimping",
+      "Soldering"
+    ],
+    "details": "Complete high- and low-voltage harness: modelled in Autodesk Inventor Professional, then measured, cut, crimped, soldered and installed in the car with correct earthing.",
+    "link": null
+  }
+};
 
   const overlay  = document.getElementById('modal-overlay');
   const modalOrg   = document.getElementById('modal-org');
