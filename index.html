@@ -419,11 +419,11 @@
   <style id="dark-glass">
     /* Liquid glass, after github.com/stormaref/LiquidGlassSkill (dark tokens). Glass is colourless; colour comes from the mesh behind it. */
     :root{--glass-radius:12px;--glass-radius-lg:20px;--glass-radius-full:9999px;--glass-duration:180ms;--glass-ease:cubic-bezier(.16,1,.3,1);
-      --glass-tint-top:rgba(255,255,255,.06);--glass-tint-bottom:rgba(179,179,179,.06);--glass-tint-top-hover:rgba(255,255,255,.11);--glass-tint-bottom-hover:rgba(179,179,179,.11);
-      --glass-rim-top:rgba(255,255,255,.5);--glass-rim-hairline:rgba(255,255,255,.1);--glass-rim-bottom:rgba(255,255,255,.06);
-      --glass-border:rgba(255,255,255,.09);--glass-shadow:0 18px 40px rgba(0,0,0,.35);
-      --glass-menu-surface:#16161b;--glass-wash:rgba(2,6,16,.34);--glass-scrim:rgba(0,0,0,.55);
-      --glass-mesh-violet:rgba(139,92,246,.26);--glass-mesh-pink:rgba(236,72,153,.2);--glass-mesh-cyan:rgba(6,182,212,.2);--glass-mesh-corner-top:rgba(99,102,241,.14);--glass-mesh-corner-bottom:rgba(79,70,229,.3);}
+      --glass-tint-top:rgba(255,255,255,.13);--glass-tint-bottom:rgba(200,215,230,.04);--glass-tint-top-hover:rgba(255,255,255,.18);--glass-tint-bottom-hover:rgba(200,215,230,.08);
+      --glass-rim-top:rgba(255,255,255,.85);--glass-rim-hairline:rgba(255,255,255,.16);--glass-rim-bottom:rgba(255,255,255,.12);
+      --glass-border:rgba(255,255,255,.2);--glass-shadow:0 18px 40px rgba(0,0,0,.35);
+      --glass-menu-surface:#16161b;--glass-wash:rgba(2,8,20,.12);--glass-scrim:rgba(0,0,0,.55);
+      --glass-mesh-violet:rgba(0,140,255,.16);--glass-mesh-pink:rgba(0,212,255,.10);--glass-mesh-cyan:rgba(0,190,220,.14);--glass-mesh-corner-top:rgba(0,120,220,.10);--glass-mesh-corner-bottom:rgba(0,110,200,.16);}
     /* Rule 1: the backdrop. Ambient mesh the glass can pick up. */
     body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:
       radial-gradient(40rem 32rem at 42% 38%,var(--glass-mesh-violet),transparent 60%),
@@ -434,11 +434,12 @@
     /* Panel tier (refraction added by liquid-glass.js). Wash keeps body text legible. */
     .traj-card,.pj-card,.ct-card,.edu-card,.modal{position:relative;border:1px solid var(--glass-border)!important;border-radius:var(--glass-radius-lg)!important;
       background:linear-gradient(180deg,var(--glass-wash),var(--glass-wash)),linear-gradient(180deg,var(--glass-tint-top),var(--glass-tint-bottom))!important;
-      box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-rim-top),inset 0 0 0 1px var(--glass-rim-hairline),inset 0 -1px 0 var(--glass-rim-bottom)!important;
-      backdrop-filter:blur(3px) saturate(125%);-webkit-backdrop-filter:blur(3px) saturate(125%);
+      box-shadow:var(--glass-shadow),inset 0 1.5px 0 var(--glass-rim-top),inset 1.5px 0 0 rgba(255,255,255,.35),inset 0 0 0 1px var(--glass-rim-hairline),inset 0 -1.5px 0 var(--glass-rim-bottom),inset 0 0 38px rgba(255,255,255,.07)!important;
+      backdrop-filter:blur(6px) saturate(160%);-webkit-backdrop-filter:blur(6px) saturate(160%);overflow:hidden;
       transition:transform var(--glass-duration) var(--glass-ease),background var(--glass-duration) var(--glass-ease);}
+    .traj-card::after,.pj-card::after,.ct-card::after,.edu-card::after,.modal::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.05) 22%,transparent 42%,transparent 78%,rgba(255,255,255,.07) 100%);}
     .pj-card:hover,.ct-card:hover{transform:translateY(-2px);background:linear-gradient(180deg,var(--glass-wash),var(--glass-wash)),linear-gradient(180deg,var(--glass-tint-top-hover),var(--glass-tint-bottom-hover))!important;}
-    .modal{background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,.34)),linear-gradient(180deg,var(--glass-tint-top),var(--glass-tint-bottom))!important;}
+    .modal{background:linear-gradient(180deg,rgba(0,0,0,.26),rgba(0,0,0,.26)),linear-gradient(180deg,var(--glass-tint-top),var(--glass-tint-bottom))!important;}
     /* Menu tier: sidebar is a long edge-to-edge surface, so blur + wash, no refraction. */
     .sb{background:color-mix(in srgb,var(--glass-menu-surface) 55%,transparent)!important;border-right:1px solid var(--glass-border)!important;
       box-shadow:inset -1px 0 0 var(--glass-rim-hairline),inset 0 1px 0 var(--glass-rim-top);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);}

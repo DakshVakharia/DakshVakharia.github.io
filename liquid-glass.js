@@ -15,7 +15,7 @@
 (function () {
   'use strict';
   var SELECTOR = '.traj-card, .pj-card, .ct-card, .edu-card, .modal';
-  var PRESET = { edgeIntensity: 0.015, rimIntensity: 0.028, baseIntensity: 0.05, edgeDistance: 0.5, rimDistance: 1.7, baseDistance: 0.2, cornerBoost: 0.06, rippleEffect: 0.26, blurRadius: 2, warp: false };
+  var PRESET = { edgeIntensity: 0.026, rimIntensity: 0.05, baseIntensity: 0.05, edgeDistance: 0.5, rimDistance: 1.7, baseDistance: 0.2, cornerBoost: 0.06, rippleEffect: 0.26, blurRadius: 2, warp: false };
   var SUPERSAMPLE = 2, MAX_MAP_EDGE = 1400, BLUR_STD_PER_RADIUS = 0.35;
   var SVG_NS = 'http://www.w3.org/2000/svg';
 
