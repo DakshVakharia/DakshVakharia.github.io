@@ -29,7 +29,12 @@
     }
 
     /* ── Point Cloud Canvas (fixed background) ── */
-    #bg-img { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: url("media/hud-bg.svg?v=3") center / cover no-repeat; opacity: 0.08; }
+    #field-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .bg-vignette { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(circle at 80% 16%, rgba(255, 107, 44, 0.06), transparent 46%),
+        radial-gradient(circle at 18% 82%, rgba(230, 175, 85, 0.04), transparent 50%),
+        linear-gradient(180deg, rgba(14, 15, 16, 0.15) 0%, rgba(14, 15, 16, 0.55) 100%); }
 
     /* ── Layout shell ── */
     .layout { position: relative; z-index: 1; display: flex; width: 100%; height: 100vh; }
@@ -421,7 +426,8 @@
   </div>
 </div>
 
-<div id="bg-img" aria-hidden="true"></div>
+<canvas id="field-canvas" aria-hidden="true"></canvas>
+<div class="bg-vignette" aria-hidden="true"></div>
 
 
 <div class="layout">
@@ -1061,6 +1067,351 @@
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
     setTimeout(() => el.classList.remove('flash'), 1800);
   }));
+})();
+</script>
+<script>
+(function() {
+  /* ── Dynamic Robotic Kinematics, LiDAR Sweep & IDMP Distance-Field Canvas ── */
+  const mainPanelEl = document.getElementById('main-panel');
+  const canvas = document.getElementById('field-canvas');
+  const ctx = canvas.getContext('2d');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, DPR = 1, pts = [];
+  const mouse = { x: -9999, y: -9999, active: false };
+  let sweepAngle = 0;
+  let tPhase = 0;
+  const arm = { x: 0, y: 0, vx: 0, vy: 0, init: false };
+  const trail = [];
+
+  function initField() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    const count = Math.min(72, Math.max(28, Math.floor((W * H) / 22000)));
+    pts = Array.from({ length: count }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: (Math.random() - 0.5) * 0.22,
+      r: 1.2 + Math.random() * 1.4,
+      ping: 0
+    }));
+    if (!arm.init) {
+      arm.x = W * 0.72;
+      arm.y = H * 0.58;
+      arm.init = true;
+    }
+  }
+
+  function solveTwoLinkIK(bx, by, tx, ty, L1, L2) {
+    let dx = tx - bx;
+    let dy = ty - by;
+    let d = Math.hypot(dx, dy);
+    const minR = Math.abs(L1 - L2) + 18;
+    const maxR = L1 + L2 - 8;
+    if (d < minR) { const s = minR / (d || 1); dx *= s; dy *= s; d = minR; }
+    if (d > maxR) { const s = maxR / d; dx *= s; dy *= s; d = maxR; }
+    const cosA = Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)));
+    const baseA = Math.atan2(dy, dx);
+    // Elbow-up configuration for crisp robotic silhouette
+    const theta1 = baseA - Math.acos(cosA);
+    const ex = bx + L1 * Math.cos(theta1);
+    const ey = by + L1 * Math.sin(theta1);
+    const wx = bx + dx;
+    const wy = by + dy;
+    return { ex, ey, wx, wy, angle: Math.atan2(wy - ey, wx - ex) };
+  }
+
+  function drawField() {
+    ctx.clearRect(0, 0, W, H);
+    const isDark = true;
+    const scrollShift = (mainPanelEl ? mainPanelEl.scrollTop : window.scrollY) * 0.14;
+
+    const gridCol = isDark ? 'rgba(255, 255, 255, 0.045)' : 'rgba(20, 21, 24, 0.055)';
+    const tickCol = isDark ? 'rgba(255, 255, 255, 0.11)' : 'rgba(20, 21, 24, 0.12)';
+    const acRGB = isDark ? '255, 107, 44' : '201, 65, 18';
+    const okRGB = isDark ? '92, 214, 141' : '21, 128, 61';
+    const baseRGB = isDark ? '220, 215, 205' : '24, 26, 30';
+
+    /* 1. Engineering Coordinate Grid with Scroll Parallax */
+    const step = 64;
+    const offY = -(scrollShift % step);
+    ctx.strokeStyle = gridCol;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+    for (let y = offY; y <= H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+
+    // Intersection crosshairs
+    ctx.strokeStyle = tickCol;
+    ctx.beginPath();
+    for (let x = step; x < W; x += step * 2) {
+      for (let y = offY + step; y < H; y += step * 2) {
+        ctx.moveTo(x - 3, y); ctx.lineTo(x + 3, y);
+        ctx.moveTo(x, y - 3); ctx.lineTo(x, y + 3);
+      }
+    }
+    ctx.stroke();
+
+    /* 2. Rotating LiDAR Sensor Sweep */
+    const lx = W * 0.74;
+    const ly = H * 0.42;
+    const lidarR = Math.min(W, H) * 0.44;
+    if (!reducedMotion) sweepAngle = (sweepAngle + 0.011) % (Math.PI * 2);
+
+    // Range rings
+    ctx.strokeStyle = `rgba(${baseRGB}, 0.07)`;
+    ctx.setLineDash([4, 6]);
+    [0.35, 0.68, 1].forEach(f => {
+      ctx.beginPath();
+      ctx.arc(lx, ly, lidarR * f, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    // Sweep wedge
+    const grad = ctx.createRadialGradient(lx, ly, 0, lx, ly, lidarR);
+    grad.addColorStop(0, `rgba(${acRGB}, 0.12)`);
+    grad.addColorStop(1, `rgba(${acRGB}, 0.0)`);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(lx, ly);
+    ctx.arc(lx, ly, lidarR, sweepAngle - 0.42, sweepAngle);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = `rgba(${acRGB}, 0.24)`;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(lx, ly);
+    ctx.lineTo(lx + Math.cos(sweepAngle) * lidarR, ly + Math.sin(sweepAngle) * lidarR);
+    ctx.stroke();
+
+    /* 3. Point Cloud & Sensor Ping + Distance-Field Cursor Repulsion */
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (!reducedMotion) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > W) p.vx *= -1;
+        if (p.y < 0 || p.y > H) p.vy *= -1;
+      }
+      // Check LiDAR beam hit
+      const ang = (Math.atan2(p.y - ly, p.x - lx) + Math.PI * 2) % (Math.PI * 2);
+      const distL = Math.hypot(p.x - lx, p.y - ly);
+      const diffA = Math.abs(ang - sweepAngle);
+      if (distL < lidarR && (diffA < 0.06 || diffA > Math.PI * 2 - 0.06)) p.ping = 1;
+      p.ping *= 0.965;
+
+      // Cursor distance field repulsion
+      const dx = p.x - mouse.x;
+      const dy = p.y - mouse.y;
+      const distM = Math.hypot(dx, dy);
+      const near = mouse.active && distM < 165;
+      if (near && !reducedMotion && distM > 1) {
+        p.x += (dx / distM) * 0.9;
+        p.y += (dy / distM) * 0.9;
+      }
+
+      const hi = Math.max(p.ping, near ? 1 - distM / 165 : 0);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r + hi * 1.4, 0, Math.PI * 2);
+      ctx.fillStyle = hi > 0.08
+        ? `rgba(${acRGB}, ${(0.18 + hi * 0.55).toFixed(3)})`
+        : `rgba(${baseRGB}, 0.16)`;
+      ctx.fill();
+
+      for (let j = i + 1; j < pts.length; j++) {
+        const q = pts[j];
+        const d = Math.hypot(p.x - q.x, p.y - q.y);
+        if (d < 115) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.strokeStyle = `rgba(${baseRGB}, ${((1 - d / 115) * 0.07).toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+
+    /* 4. Articulated 3-DOF Robotic Arm with Live IDMP Obstacle Avoidance */
+    if (!reducedMotion) tPhase += 0.012;
+    const baseX = Math.max(W - 84, W * 0.86);
+    const baseY = H - 36;
+    const reach = Math.min(W * 0.44, H * 0.62, 460);
+    const L1 = reach * 0.54;
+    const L2 = reach * 0.46;
+
+    // Autonomous patrol target inside reachable workspace
+    const goalX = baseX - reach * (0.46 + 0.22 * Math.cos(tPhase));
+    const goalY = baseY - reach * (0.48 + 0.20 * Math.sin(tPhase * 1.35));
+
+    // Distance-field repulsion force from mouse obstacle
+    let fx = (goalX - arm.x) * 0.06;
+    let fy = (goalY - arm.y) * 0.06;
+    const mdx = arm.x - mouse.x;
+    const mdy = arm.y - mouse.y;
+    const mDist = Math.hypot(mdx, mdy);
+    const safeR = 210;
+    const avoiding = mouse.active && mDist < safeR;
+    if (avoiding && mDist > 1) {
+      const push = Math.pow((safeR - mDist) / safeR, 1.6) * 26;
+      fx += (mdx / mDist) * push;
+      fy += (mdy / mDist) * push;
+    }
+    if (!reducedMotion) {
+      arm.vx = (arm.vx + fx) * 0.78;
+      arm.vy = (arm.vy + fy) * 0.78;
+      arm.x += arm.vx;
+      arm.y += arm.vy;
+    }
+
+    const ik = solveTwoLinkIK(baseX, baseY, arm.x, arm.y, L1, L2);
+    if (!reducedMotion) {
+      trail.push({ x: ik.wx, y: ik.wy });
+      if (trail.length > 42) trail.shift();
+    }
+
+    // End-effector trajectory trace
+    if (trail.length > 2) {
+      ctx.beginPath();
+      trail.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+      ctx.strokeStyle = `rgba(${acRGB}, 0.22)`;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    // Reach envelope arc
+    ctx.beginPath();
+    ctx.arc(baseX, baseY, L1 + L2, Math.PI, Math.PI * 1.55);
+    ctx.strokeStyle = `rgba(${baseRGB}, 0.1)`;
+    ctx.setLineDash([5, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Cursor Distance-Field Contours & Clearance Line
+    if (mouse.active) {
+      [48, 100, safeR].forEach((r, idx) => {
+        ctx.beginPath();
+        ctx.arc(mouse.x, mouse.y, r, 0, Math.PI * 2);
+        ctx.strokeStyle = avoiding
+          ? `rgba(${acRGB}, ${(0.28 - idx * 0.07).toFixed(2)})`
+          : `rgba(${baseRGB}, ${(0.12 - idx * 0.03).toFixed(2)})`;
+        ctx.lineWidth = 1;
+        ctx.setLineDash(idx === 2 ? [4, 5] : []);
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      if (avoiding) {
+        ctx.beginPath();
+        ctx.moveTo(mouse.x, mouse.y);
+        ctx.lineTo(ik.wx, ik.wy);
+        ctx.strokeStyle = `rgba(${acRGB}, 0.45)`;
+        ctx.setLineDash([3, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // Draw Robot Base Pedestal
+    ctx.fillStyle = `rgba(${baseRGB}, 0.14)`;
+    ctx.strokeStyle = `rgba(${baseRGB}, 0.28)`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(baseX, baseY, 18, Math.PI, 0);
+    ctx.lineTo(baseX + 24, baseY + 10);
+    ctx.lineTo(baseX - 24, baseY + 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Draw Dual-Rail Structural Links
+    function drawLink(x1, y1, x2, y2, w) {
+      const a = Math.atan2(y2 - y1, x2 - x1);
+      const nx = -Math.sin(a) * w;
+      const ny = Math.cos(a) * w;
+      ctx.strokeStyle = `rgba(${baseRGB}, 0.28)`;
+      ctx.fillStyle = `rgba(${baseRGB}, 0.05)`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x1 + nx, y1 + ny);
+      ctx.lineTo(x2 + nx * 0.72, y2 + ny * 0.72);
+      ctx.lineTo(x2 - nx * 0.72, y2 - ny * 0.72);
+      ctx.lineTo(x1 - nx, y1 - ny);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Centerline axis
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.strokeStyle = `rgba(${acRGB}, 0.25)`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    drawLink(baseX, baseY, ik.ex, ik.ey, 8);
+    drawLink(ik.ex, ik.ey, ik.wx, ik.wy, 6);
+
+    // Draw Articulated Joints
+    [[baseX, baseY, 11], [ik.ex, ik.ey, 9], [ik.wx, ik.wy, 7]].forEach(([jx, jy, jr], idx) => {
+      ctx.beginPath();
+      ctx.arc(jx, jy, jr, 0, Math.PI * 2);
+      ctx.fillStyle = isDark ? '#16181b' : '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = idx === 2 ? `rgba(${acRGB}, 0.75)` : `rgba(${baseRGB}, 0.42)`;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(jx, jy, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${acRGB}, 0.7)`;
+      ctx.fill();
+    });
+
+    // End-effector Parallel Gripper Jaws
+    const gx = ik.wx + Math.cos(ik.angle) * 20;
+    const gy = ik.wy + Math.sin(ik.angle) * 20;
+    const perpX = -Math.sin(ik.angle);
+    const perpY = Math.cos(ik.angle);
+    const jawSpread = avoiding ? 10 : 6 + Math.sin(tPhase * 2.5) * 2.5;
+    ctx.strokeStyle = `rgba(${acRGB}, 0.65)`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(ik.wx + perpX * jawSpread, ik.wy + perpY * jawSpread);
+    ctx.lineTo(gx + perpX * jawSpread, gy + perpY * jawSpread);
+    ctx.moveTo(ik.wx - perpX * jawSpread, ik.wy - perpY * jawSpread);
+    ctx.lineTo(gx - perpX * jawSpread, gy - perpY * jawSpread);
+    ctx.stroke();
+
+    // Live Telemetry Tag near End-Effector
+    ctx.font = '600 10px "JetBrains Mono", monospace';
+    ctx.fillStyle = avoiding ? `rgba(${acRGB}, 0.72)` : `rgba(${okRGB}, 0.68)`;
+    const tagText = avoiding
+      ? `IDMP AVOID · d=${Math.round(mDist)}px`
+      : `EE [${Math.round(ik.wx)}, ${Math.round(ik.wy)}]`;
+    ctx.fillText(tagText, ik.wx + 14, ik.wy - 12);
+
+    if (!reducedMotion) requestAnimationFrame(drawField);
+  }
+
+  window.addEventListener('resize', initField);
+  window.addEventListener('mousemove', e => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    mouse.active = true;
+  }, { passive: true });
+  window.addEventListener('mouseleave', () => { mouse.active = false; });
+  initField();
+  drawField();
 })();
 </script>
 </body>
