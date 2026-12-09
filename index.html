@@ -632,8 +632,8 @@
         </div>
         <div class="pj-card" data-project="conesim">
           <div class="pj-org">Simulation · GitHub · ● Ongoing</div>
-          <div class="pj-title">MuJoCo ConeVision Sim</div>
-          <div class="pj-media"><image-slot id="pj-conesim" style="width:100%;height:100%;display:block;" shape="rounded" radius="6" placeholder="Drop a picture"></image-slot></div>
+          <div class="pj-title">MuJoCo ConeVision Sim<button type="button" class="pj-more" data-open="conesim">▶ Videos</button></div>
+          <div class="pj-media"><video src="media/cone-default.mp4" autoplay muted loop playsinline aria-label="ConeVision Sim camera view driving around a generated cone track"></video></div>
           <div class="pj-desc">A MuJoCo test bench for a camera-only race car: it makes random cone tracks, drives a car round them and publishes camera, IMU and noisy detections over ROS, so the depth pipeline runs without the real car.</div>
           <div class="pj-foot"><div class="pj-tech"><span class="pj-t">C++</span><span class="pj-t">Python</span><span class="pj-t">MuJoCo</span><span class="pj-t">ROS Noetic</span></div><a class="pj-link" href="https://github.com/DakshVakharia/MuJoCo-ConeVision-Sim" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
@@ -804,7 +804,29 @@
       "OpenCV"
     ],
     "details": "ConeVision Sim is a test bench I built for the Formula Student Driverless car, whose only sensor is a single camera. It's a MuJoCo simulator that makes up random cone tracks, drives a car around them and publishes synchronised camera and IMU data over ROS Noetic, together with bounding boxes that have realistic noise and occlusion. It matches the inputs of our monocular depth stack, so the whole perception pipeline can run without the real car. Good for development, regression tests and generating datasets, with exact ground truth on every frame. What's in it: random cone tracks with trees and roadside clutter; a camera and IMU suite with adjustable frame rate and JPEG compression, plus optional ground-truth odometry; a detector-noise model (box jitter, dropouts, latency); pitch and roll body motion to exercise the tilt compensation; full camera intrinsics and extrinsics mapped into MuJoCo, exporting the exact ground-plane homography; segmentation-based occlusion-aware boxes with YOLO-format dataset export; raw and compressed ROS streams plus Foxglove markers. A C++ rendering backend runs 720p at 120 fps (about 4.4 ms a frame), and golden-file tests show C++ and Python agree to 0 px, backed by a pytest suite. Config is YAML, it renders headless on Linux via EGL, and vendored code and CC0 assets are properly credited. Still being worked on.",
-    "link": "https://github.com/DakshVakharia/MuJoCo-ConeVision-Sim"
+    "link": "https://github.com/DakshVakharia/MuJoCo-ConeVision-Sim",
+    "media": [
+      {
+        "src": "media/cone-default.mp4",
+        "caption": "Default run on a generated track"
+      },
+      {
+        "src": "media/cone-noise.mp4",
+        "caption": "With the detector-noise model on"
+      },
+      {
+        "src": "media/cone-tilt.mp4",
+        "caption": "Pitch and roll body motion"
+      },
+      {
+        "src": "media/cone-track_seed3.mp4",
+        "caption": "Another random track (seed 3)"
+      },
+      {
+        "src": "media/cone-track_seed11.mp4",
+        "caption": "Another random track (seed 11)"
+      }
+    ]
   },
   "mono": {
     "org": "Formula Student Driverless",
