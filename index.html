@@ -362,6 +362,53 @@
       .sk-grid { grid-template-columns: 1fr; row-gap: 6px; }
       .sk-tags { margin-bottom: 12px; }
     }
+  
+    /* ---- Ported from redesign: command bar, hero panel, role list, project filters ---- */
+    .cli-dock { position: sticky; top: 0; z-index: 20; margin: -54px -58px 26px; padding: 12px 58px 10px; background: rgba(5,10,22,0.9); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--br); }
+    .cli-form { display: flex; align-items: center; gap: 10px; border: 1px solid var(--br); border-radius: 6px; padding: 8px 12px; background: rgba(0,0,0,0.25); }
+    .cli-prompt { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ac); white-space: nowrap; }
+    .cli-prompt span { color: var(--tm); }
+    .cli-input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--tx); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .cli-run { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ac); background: var(--ad); border: 1px solid var(--br); border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+    .cli-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+    .cli-chip-lbl { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--td); margin-right: 4px; }
+    .cli-chip { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ac); background: var(--ad); border: 1px solid var(--br); border-radius: 4px; padding: 3px 8px; cursor: pointer; }
+    .cli-chip:hover { border-color: var(--ac); color: #fff; }
+    .cli-out { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--tm); line-height: 1.6; }
+    .cli-out[hidden] { display: none; }
+    .cli-out code { color: var(--ac); }
+    .cli-out-dismiss { background: none; border: 0; color: var(--td); cursor: pointer; font-size: 12px; margin-left: auto; }
+    .hx-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 8px var(--ag); }
+    .hx-badge { display: inline-flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ac); border: 1px solid var(--br); border-radius: 999px; padding: 5px 12px; margin-bottom: 14px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; }
+    .hero-main { min-width: 0; }
+    .hx-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
+    .hx-btn { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 9px 14px; border-radius: 6px; cursor: pointer; border: 1px solid var(--br); }
+    .hx-btn-primary { background: var(--ac); color: #03111a; border-color: var(--ac); font-weight: 600; }
+    .hx-btn-ghost { background: none; color: var(--tx); }
+    .hx-btn:hover { filter: brightness(1.12); }
+    .hs-panel { border: 1px solid var(--br); border-radius: 10px; padding: 16px; background: rgba(8,16,32,0.6); }
+    .hs-row { display: flex; justify-content: space-between; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; padding: 7px 0; border-bottom: 1px solid rgba(0,100,180,0.12); }
+    .hs-k { color: var(--td); }
+    .hs-v { color: var(--tx); text-align: right; }
+    .hs-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .hs-tag { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--ac); border: 1px solid var(--br); border-radius: 4px; padding: 2px 6px; }
+    .traj { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 28px; align-items: start; }
+    .traj-map { max-width: none; aspect-ratio: auto; height: 560px; margin: 0; }
+    .traj-map { grid-column: 1; grid-row: 1 / span 2; }
+    .traj-hint { grid-column: 2; grid-row: 1; margin: 0; align-self: end; }
+    .traj-side { min-width: 0; grid-column: 2; grid-row: 2; }
+    .traj-blocks { max-width: none; }
+    .exp-toggle { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ac); background: var(--ad); border: 1px solid var(--br); border-radius: 4px; padding: 5px 10px; cursor: pointer; margin-bottom: 12px; }
+    .traj:not(.show-all) .traj-card:not(.is-active) { display: none; }
+    .pj-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 16px; }
+    .pj-filter { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--tm); background: none; border: 1px solid var(--br); border-radius: 4px; padding: 4px 9px; cursor: pointer; }
+    .pj-filter.on { background: var(--ad); color: var(--ac); border-color: var(--ac); }
+    .pj-count { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--td); margin-left: auto; }
+    .pj-card.pj-hidden { display: none; }
+    .pj-case { display: grid; gap: 8px; margin: 0 0 16px; font-size: 13.5px; line-height: 1.6; color: rgba(180,215,235,0.85); }
+    .pj-case span { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--ac); margin-right: 8px; }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .traj { grid-template-columns: 1fr; } .traj-map { grid-column: 1; grid-row: auto; height: 520px; } .traj-hint { grid-column: 1; grid-row: auto; } .traj-side { grid-column: 1; grid-row: auto; } .cli-dock { margin: -54px -20px 22px; padding: 12px 20px 10px; } }
   </style>
 
   </head>
@@ -442,6 +489,26 @@
 
   <!-- ══ MAIN ══ -->
   <main class="main-panel" id="main-panel">
+      <header class="cli-dock">
+        <form class="cli-form" id="cli-form" autocomplete="off">
+          <span class="cli-prompt">daksh@<span>ros2-ws</span>:~$</span>
+          <input class="cli-input" id="cli-input" type="text" aria-label="Portfolio command input" placeholder="Type a command (filter ros, open idmp, goto experience, help) · press /">
+          <button class="cli-run" type="submit">Run</button>
+        </form>
+        <div class="cli-chips" aria-label="Quick commands">
+          <span class="cli-chip-lbl">Quick commands:</span>
+          <button class="cli-chip" type="button" data-cmd="filter ros">filter ros</button>
+          <button class="cli-chip" type="button" data-cmd="filter mujoco">filter mujoco</button>
+          <button class="cli-chip" type="button" data-cmd="filter c++">filter c++</button>
+          <button class="cli-chip" type="button" data-cmd="open idmp">open idmp</button>
+          <button class="cli-chip" type="button" data-cmd="whoami">whoami</button>
+          <button class="cli-chip" type="button" data-cmd="reset">reset</button>
+        </div>
+        <div class="cli-out" id="cli-out" hidden>
+          <span id="cli-out-text"></span>
+          <button class="cli-out-dismiss" id="cli-out-dismiss" type="button" aria-label="Dismiss terminal output">✕</button>
+        </div>
+      </header>
 
     <!-- ABOUT -->
     <section class="sec" id="about">
@@ -451,7 +518,8 @@
         <span class="sec-slug">/about</span>
         <div class="sec-ln"></div>
       </div>
-      <div class="hero-wrap">
+      <div class="hero-wrap"><div class="hero-grid"><div class="hero-main">
+        <div class="hx-badge"><span class="hx-dot"></span>Available for robotics internships · mid-February 2027</div>
         <h1 class="hero-name">Daksh Vakharia</h1>
         <p class="hero-sub">I make robots</p>
         <div class="hero-tags">
@@ -461,6 +529,19 @@
           <span class="hero-tag">Programming Tutor</span>
         </div>
         <p class="about-p">This is just another AI-generated website to illustrate my work and skills.<br>I make software for robots, from perception to motion planning. I am a research assistant at <em>ttz Kitzingen</em> and CERI. I specialise in perception pipelines with <em>RGB-D cameras</em> and sensor fusion. I write <em>C++</em> every day and Python occasionally. I have some experience with programming, having been a tutor at my university for over a year, and with a number of robotics projects in ROS2. Looking for internships from <em>mid-February 2027</em>.</p>
+        <div class="hx-actions">
+          <button class="hx-btn hx-btn-primary" type="button" data-nav="projects">Explore Projects →</button>
+          <button class="hx-btn hx-btn-ghost" type="button" data-nav="experience">Role Trajectory</button>
+          <button class="hx-btn hx-btn-ghost" type="button" id="hero-copy-email">Copy Email</button>
+        </div></div>
+        <aside class="hs-panel" aria-label="Engineering overview">
+          <div class="hs-row"><span class="hs-k">Degree</span><span class="hs-v">B.Eng. Mechatronics (2.28)</span></div>
+          <div class="hs-row"><span class="hs-k">Core stack</span><span class="hs-v">C++17 · Python · ROS / ROS2</span></div>
+          <div class="hs-row"><span class="hs-k">Robots</span><span class="hs-v">UR5e · Neura Maira 7 · FS car</span></div>
+          <div class="hs-row"><span class="hs-k">Sim bench</span><span class="hs-v">MuJoCo (120 fps C++ EGL)</span></div>
+          <div class="hs-row"><span class="hs-k">Location</span><span class="hs-v">Schweinfurt, Germany</span></div>
+          <div class="hs-tags"><span class="hs-tag">IDMP</span><span class="hs-tag">RGB-D Fusion</span><span class="hs-tag">Monocular Depth</span><span class="hs-tag">Formula Student</span></div>
+        </aside></div>
       </div>
     </section>
 
@@ -499,7 +580,7 @@
           <div class="tw-end tw-cap" style="left:10%;top:4%;"><span class="tw-dot"></span><span class="tw-lbl tw-now-l">NOW</span></div>
         </div>
         <p class="traj-hint">Click a stop to jump to its details</p>
-        <div class="traj-blocks" id="traj-blocks"></div>
+        <div class="traj-side"><button class="exp-toggle" type="button" id="exp-toggle-all">Show all roles (5)</button><div class="traj-blocks" id="traj-blocks"></div></div>
       </div>
     </section>
 
@@ -556,48 +637,56 @@
       <div class="sec-hd">
         <span class="sec-coord">[05]</span><span class="sec-sep"> — </span><span class="sec-slug">/projects</span><div class="sec-ln"></div>
       </div>
+      <div class="pj-filters" role="group" aria-label="Filter projects">
+        <button class="pj-filter on" type="button" data-filter="all">All (7)</button>
+        <button class="pj-filter" type="button" data-filter="perception">Perception &amp; Vision</button>
+        <button class="pj-filter" type="button" data-filter="simulation">Simulation</button>
+        <button class="pj-filter" type="button" data-filter="robotics">ROS / C++</button>
+        <button class="pj-filter" type="button" data-filter="hardware">Hardware &amp; CAD</button>
+        <span class="pj-count" id="pj-count">Showing 7 of 7 projects</span>
+      </div>
       <div class="pj-grid">
-        <div class="pj-card" data-project="idmp" tabindex="0" role="button">
+        <div class="pj-card" data-project="idmp" data-cat="perception robotics" tabindex="0" role="button">
           <div class="pj-org">ttz Kitzingen · Industry 5.0</div>
           <div class="pj-title">Semantics for IDMP<span class="pj-more">▶ Videos</span></div>
           <div class="pj-media"><video src="media/idmp-repel.mp4" autoplay muted loop playsinline aria-label="UR5e arm moving away as a hand approaches, using IDMP"></video></div>
           <div class="pj-desc">Teaching IDMP, a distance-field framework for safe human–robot collaboration, to recognise what an obstacle is and not only where it is.</div>
           <div class="pj-foot"><div class="pj-tech"><span class="pj-t">ROS</span><span class="pj-t">C++</span><span class="pj-t">Python</span><span class="pj-t">YOLO</span><span class="pj-t">RGB-D</span><span class="pj-t">Point clouds</span></div></div>
         </div>
-        <div class="pj-card" data-project="cobotsim" tabindex="0" role="button">
+        <div class="pj-card" data-project="cobotsim" data-cat="simulation robotics" tabindex="0" role="button">
           <div class="pj-org">Simulation · GitHub</div>
           <div class="pj-title">MuJoCo Simulation of a Cobot Workbench</div>
           <div class="pj-media"><img src="media/cobot-sim.jpg" alt="MuJoCo simulation of the UR5e workcell next to RViz"></div>
           <div class="pj-desc">A simulated UR5e workcell that publishes the same ROS topics as the real robot and RGB-D camera, so planning and perception code runs unchanged against it.</div>
           <div class="pj-foot"><div class="pj-tech"><span class="pj-t">Python</span><span class="pj-t">MuJoCo 3</span><span class="pj-t">ROS Noetic</span><span class="pj-t">NumPy</span><span class="pj-t">Trimesh</span></div><a class="pj-link" href="https://github.com/DakshVakharia/Simulation-of-cobot-workbench" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
-        <div class="pj-card" data-project="conesim" tabindex="0" role="button">
+        <div class="pj-card" data-project="conesim" data-cat="simulation perception" tabindex="0" role="button">
           <div class="pj-org">Simulation · GitHub · ● Ongoing</div>
           <div class="pj-title">MuJoCo ConeVision Sim<span class="pj-more">▶ Videos</span></div>
           <div class="pj-media"><video src="media/cone-default.mp4" autoplay muted loop playsinline aria-label="ConeVision Sim camera view driving around a generated cone track"></video></div>
           <div class="pj-desc">A MuJoCo test bench for a camera-only race car: it makes random cone tracks, drives a car round them and publishes camera, IMU and noisy detections over ROS, so the depth pipeline runs without the real car.</div>
           <div class="pj-foot"><div class="pj-tech"><span class="pj-t">C++</span><span class="pj-t">Python</span><span class="pj-t">MuJoCo</span><span class="pj-t">ROS Noetic</span></div><a class="pj-link" href="https://github.com/DakshVakharia/MuJoCo-ConeVision-Sim" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
-        <div class="pj-card" data-project="mono" tabindex="0" role="button">
+        <div class="pj-card" data-project="mono" data-cat="perception robotics" tabindex="0" role="button">
           <div class="pj-org">Formula Student Driverless</div>
           <div class="pj-title">Monocular Depth Perception</div>
           <div class="pj-media"><video src="media/mono-depth.mp4" autoplay muted loop playsinline aria-label="Cones detected by the camera and plotted relative to the car"></video></div>
           <div class="pj-desc">Distance to the cones from a single camera: a homography corrected live from the car’s pitch and roll, plotted in a bird’s-eye view.</div>
           <div class="pj-foot"><div class="pj-tech"><span class="pj-t">ROS</span><span class="pj-t">Python</span><span class="pj-t">OpenCV</span><span class="pj-t">ArUco</span></div><a class="pj-link" href="https://github.com/DakshVakharia/Monocular-Depth-perception-for-Cones" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
-        <div class="pj-card pj-upcoming" data-project="drone" tabindex="0" role="button">
+        <div class="pj-card pj-upcoming" data-project="drone" data-cat="perception robotics" tabindex="0" role="button">
           <div class="pj-org">Upcoming</div>
           <div class="pj-title">IDMP on a Drone for Site Inspection</div>
           <div class="pj-desc">Next project: bringing IDMP’s distance-field mapping and planning to a drone for site inspection.</div>
           <div class="pj-foot"><div class="pj-tech"><span class="pj-t">IDMP</span><span class="pj-t">Drone</span></div></div>
         </div>
-        <div class="pj-card" data-project="carbon" tabindex="0" role="button">
+        <div class="pj-card" data-project="carbon" data-cat="hardware" tabindex="0" role="button">
           <div class="pj-org">Formula Student Electrical</div>
           <div class="pj-title">Carbon Fibre Logger Housing</div>
           <div class="pj-desc">Data logger enclosure designed from first principles in CAD and laminated in carbon fibre over a 3D-printed mould.</div>
           <div class="pj-foot"><div class="pj-tech"><span class="pj-t">Autodesk Inventor</span><span class="pj-t">Carbon fibre</span><span class="pj-t">3D printing</span></div></div>
         </div>
-        <div class="pj-card" data-project="harness" tabindex="0" role="button">
+        <div class="pj-card" data-project="harness" data-cat="hardware" tabindex="0" role="button">
           <div class="pj-org">Formula Student Electrical</div>
           <div class="pj-title">HV/LV Cable Harness</div>
           <div class="pj-desc">The car’s complete high- and low-voltage wiring harness: modelled in CAD, then built, installed and earthed.</div>
@@ -731,7 +820,12 @@
       "Point clouds"
     ],
     "details": "IDMP (Interactive Distance Field Mapping and Planning) is an open-source framework for safe human–robot collaboration in shared industrial workspaces, developed in cooperation with UTS Sydney. My work adds semantic perception on top of it: RGB-D cameras and a trained detection model tell the robot what is around it, so the robot can treat people and objects on the workbench differently. Runs on UR5e and Neura Maira 7 cobots under ROS and ROS2.",
-    "link": null
+    "link": null,
+    "caseStudy": {
+      "role": "Perception & ROS2 Integration",
+      "problem": "Pure geometry treats humans and workbench clutter identically during avoidance.",
+      "outcome": "Semantic RGB-D pipeline running on UR5e & Neura Maira 7 cobots."
+    }
   },
   "cobotsim": {
     "org": "Simulation · GitHub",
@@ -744,7 +838,12 @@
       "Trimesh"
     ],
     "details": "One physics world serves both the arm and the RGB-D camera, so what the camera sees always matches where the arm is. Real contact physics, a human figure reaching into the shared workspace, movable clutter, depth noise modelled on the real camera and correct optical-frame conventions. Joint states at 125 Hz, camera at 15 Hz. Every script has a self-check mode that verifies the model and ROS interface without launching anything.",
-    "link": "https://github.com/DakshVakharia/Simulation-of-cobot-workbench"
+    "link": "https://github.com/DakshVakharia/Simulation-of-cobot-workbench",
+    "caseStudy": {
+      "role": "Simulation Architect",
+      "problem": "Testing perception & motion policies directly on physical hardware slows iteration.",
+      "outcome": "125 Hz joints + 15 Hz noisy RGB-D stream with built-in self-check tests."
+    }
   },
   "conesim": {
     "org": "Simulation · GitHub · ● Ongoing",
@@ -775,7 +874,12 @@
         "src": "media/cone-pipeline-tilt-on.mp4",
         "caption": "Same pipeline with IMU tilt correction on"
       }
-    ]
+    ],
+    "caseStudy": {
+      "role": "C++ / Python Sim Engineer",
+      "problem": "Validating monocular depth & tilt compensation without track access.",
+      "outcome": "720p @ 120 fps C++ EGL renderer matching Python golden files to 0 px."
+    }
   },
   "mono": {
     "org": "Formula Student Driverless",
@@ -787,7 +891,12 @@
       "ArUco"
     ],
     "details": "Several monocular depth approaches were evaluated; a homography-based one was chosen for robustness and low compute cost on the car. The camera is calibrated with four ArUco markers and the homography stored in a reusable YAML file. A ROS node subscribes to the car’s live pitch and roll and keeps the ground-plane projection valid while the car moves, localising cones in the vehicle frame and drawing a bird’s-eye view for monitoring.",
-    "link": "https://github.com/DakshVakharia/Monocular-Depth-perception-for-Cones"
+    "link": "https://github.com/DakshVakharia/Monocular-Depth-perception-for-Cones",
+    "caseStudy": {
+      "role": "Perception Developer",
+      "problem": "Single-camera setups lack depth and break when the chassis pitches/rolls.",
+      "outcome": "Low-compute ROS node projecting stable vehicle-frame cone coordinates."
+    }
   },
   "drone": {
     "org": "Upcoming",
@@ -797,7 +906,12 @@
       "Drone"
     ],
     "details": "An upcoming project: taking IDMP from a fixed robot arm to a drone, for site inspection. Details will follow as the project starts.",
-    "link": null
+    "link": null,
+    "caseStudy": {
+      "role": "Lead Developer",
+      "problem": "Adapting manipulator distance-field planning to 6-DoF aerial navigation.",
+      "outcome": "In planning phase — extending IDMP for autonomous site inspection."
+    }
   },
   "carbon": {
     "org": "Formula Student Electrical",
@@ -808,7 +922,12 @@
       "3D printing"
     ],
     "details": "Enclosure designed in CAD and produced in carbon fibre, laminated over a 3D-printed mould.",
-    "link": null
+    "link": null,
+    "caseStudy": {
+      "role": "Mechanical / Electrical Design",
+      "problem": "Protecting telemetry logging hardware under vibration and tight packaging.",
+      "outcome": "Lightweight CFRP enclosure fabricated and fitted to the race car."
+    }
   },
   "harness": {
     "org": "Formula Student Electrical",
@@ -820,7 +939,12 @@
       "Soldering"
     ],
     "details": "Complete high- and low-voltage harness: modelled in Autodesk Inventor Professional, then measured, cut, crimped, soldered and installed in the car with correct earthing.",
-    "link": null
+    "link": null,
+    "caseStudy": {
+      "role": "Harness Engineer",
+      "problem": "Reliable power & signal routing across high- and low-voltage subsystems.",
+      "outcome": "Full car harness fabricated, installed, and verified for earthing."
+    }
   }
 };
 
@@ -830,6 +954,11 @@
   const modalTech  = document.getElementById('modal-tech');
   const modalBody  = document.getElementById('modal-body');
   const closeBtn   = document.getElementById('modal-close');
+
+  function caseHTML(p) {
+    if (!p.caseStudy) return '';
+    return `<div class="pj-case"><div><span>Role</span>${p.caseStudy.role}</div><div><span>Problem</span>${p.caseStudy.problem}</div><div><span>Outcome</span>${p.caseStudy.outcome}</div></div>`;
+  }
 
   function openModal(id) {
     const p = PROJECTS[id];
@@ -842,7 +971,7 @@
           ? `<div class="modal-gal">${p.media.map(m => `<figure><video src="${m.src}" controls muted loop playsinline preload="metadata"></video>${m.caption ? `<figcaption>${m.caption}</figcaption>` : ''}</figure>`).join('')}</div>`
           : `<div class="modal-gal-empty">Videos of this work will appear here.</div>`)
       : '';
-    modalBody.innerHTML    = gal + (p.details
+    modalBody.innerHTML    = gal + caseHTML(p) + (p.details
       ? `<div style="font-size:14px;line-height:1.82;color:rgba(180,215,235,0.82);text-wrap:pretty;">${p.details}</div>${p.link ? `<a class="pj-link" style="display:inline-block;margin-top:16px;" href="${p.link}" target="_blank" rel="noopener">View on GitHub ↗</a>` : ''}`
       : `<div class="modal-placeholder"><div class="modal-ph-icon">◎</div><div class="modal-ph-text">// details coming soon</div></div>`);
     overlay.classList.add('open');
@@ -875,10 +1004,107 @@
 (function() {
   const ROLES = [{"per": "2024.11 → 2025.09", "org": "Mainfranken Racing", "title": "Formula Student — Electrical Team", "bul": ["Helped build the HV/LV wiring harness: 3D model, manufacture and installation", "Contributed to the design of a new steering wheel", "Designed the data logger enclosure, built a prototype and made it in carbon fibre"]}, {"per": "2025.10 → present", "org": "THWS", "title": "Student Tutor — C++ Programming", "media": {"type": "img", "src": "media/code.jpg"}, "bul": ["Tutorials plus two 15-week programmes: C++ basics and object-oriented programming"]}, {"per": "2025.10 → present", "org": "Mainfranken Racing", "title": "Formula Student — Autonomous Driving", "media": {"type": "img", "src": "media/mono-depth-bev.jpg", "fit": "contain"}, "bul": ["Monocular distance estimation from a ground-plane homography with IMU correction", "Simulation test bench (MuJoCo, ROS Noetic, Docker) with exact ground truth: ConeVision Sim, see projects", "Simulation-only benchmark: median error 0.30 m on flat ground; with tilt about 4× higher, with IMU correction 0.4–0.8 m"]}, {"per": "2026.08 → present", "org": "ttz Kitzingen", "title": "Research Assistant — IDMP", "media": {"type": "img", "src": "media/ur5e.png?v=7"}, "bul": ["Project IDMP: adding semantic information to a real-time workspace monitor for human–robot collaboration. Started at CERI, THWS (2026.04 – 2026.07). <a href=\"https://robotik.thws.de/forschung/projekte/idmp\" target=\"_blank\" rel=\"noopener\">Project page ↗</a>", "My own design: fine-tuned a segmentation model (7 classes, people included), fused 2D masks with 3D point-cloud clusters, ByteTrack for stable object IDs, class-specific safety distances in path planning", "MuJoCo simulation cell to validate the code", "Brought up robot, camera and gripper drivers on two cobots; calibrated, synchronised and fused several RGB-D cameras", "Helped port to ROS2, including ros2_control interfaces; joint-state and sensor-data pipelines, tests and documentation", "Reusable pick, place, follow and hover functions (UR5e, Robotiq gripper) for targets from YOLO detections or waypoints", "Perception chain 7 → 18.3 ± 4.3 Hz, now semantically classified; motion commands 2.5 → 19.1 ± 5.9 Hz, 0.23 s reaction time", "Watchdogs and error handling: almost no crashes (before: every few minutes)", "Ongoing: grasping, human-body segmentation, and robustness and speed at finer resolution"]}, {"per": "2026.12 → present", "org": "CERI, THWS", "title": "Research Assistant — Vision and motion control", "bul": ["Vision and motion control for robotics, in parallel to ttz Kitzingen", "Neura Maira 7: helped with the port; deployed on a UR10 and a UR5e clone", "UR5e: code for two cameras, static and eye-in-hand (OpenCV, tf2)", "UR10: motion control with a different robot perception (ongoing)"]}];
   const SKILLS = {"0": ["Autodesk Inventor", "3D printing", "Carbon fibre lamination"], "1": ["C++17"], "2": ["Python", "ROS", "OpenCV", "ArUco / ChArUco", "MuJoCo", "Docker"], "3": ["C++17", "Python", "ROS", "ROS2", "RViz", "UR5e", "Neura Maira 7", "Driver bring-up", "Launch files", "YAML config", "URDF / xacro", "Shell scripting", "RMP", "CHOMP", "Distance-field avoidance", "Euclidean distance fields", "Octree / KD-tree", "Gaussian process regression", "GP distance fields", "YOLO", "PyTorch", "TensorFlow", "NumPy", "Roboflow", "Kalman filter tracking", "Re-identification", "Open3D", "PCL", "Trimesh", "Point-cloud fusion", "ArUco / ChArUco", "Multi-camera extrinsics", "MuJoCo", "Digital twin (RViz)", "Grippers", "Tactile sensors", "Linux", "Git", "ros2_control", "ByteTrack", "Instance segmentation", "Euclidean clustering", "Docker"], "4": ["C++17", "Python", "OpenCV", "tf2", "UR10", "UR5e", "Neura Maira 7", "Hand–eye calibration"]};
+  // ---- Ported from redesign: command bar, role list, project filters, hero actions ----
+  const cliForm = document.getElementById('cli-form');
+  const cliInput = document.getElementById('cli-input');
+  const cliOut = document.getElementById('cli-out');
+  const cliOutText = document.getElementById('cli-out-text');
+  const pjFilterBtns = [...document.querySelectorAll('.pj-filter')];
+  const pjCountEl = document.getElementById('pj-count');
+  let pjCat = 'all', pjText = '';
+
+  function cliPrint(html) { cliOutText.innerHTML = html; cliOut.hidden = false; }
+
+  function applyPjFilter() {
+    const q = pjText.trim().toLowerCase();
+    const cards = [...document.querySelectorAll('.pj-card')];
+    let n = 0;
+    cards.forEach(c => {
+      const catOk = pjCat === 'all' || (c.dataset.cat || '').split(' ').includes(pjCat);
+      const qOk = !q || c.textContent.toLowerCase().includes(q);
+      const show = catOk && qOk;
+      c.classList.toggle('pj-hidden', !show);
+      if (show) n++;
+    });
+    pjCountEl.textContent = (q ? 'Filtered by "' + pjText + '": ' : 'Showing ') + n + ' of ' + cards.length + ' projects';
+  }
+
+  function setPjText(term) {
+    pjText = term; pjCat = 'all';
+    pjFilterBtns.forEach(x => x.classList.toggle('on', x.dataset.filter === 'all'));
+    applyPjFilter();
+  }
+
+  pjFilterBtns.forEach(b => b.addEventListener('click', () => {
+    pjCat = b.dataset.filter; pjText = '';
+    pjFilterBtns.forEach(x => x.classList.toggle('on', x === b));
+    applyPjFilter();
+  }));
+
+  function scrollToEl(el) {
+    if (!el) return;
+    const mp = document.getElementById('main-panel');
+    if (mp && mp.scrollHeight > mp.clientHeight + 2) mp.scrollTo({ top: el.offsetTop - 48, behavior: 'smooth' });
+    else el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function setActiveRole(i) {
+    document.querySelectorAll('#traj-blocks .traj-card').forEach(c => c.classList.toggle('is-active', c.id === 'traj-b' + i));
+  }
+
+  document.getElementById('exp-toggle-all').addEventListener('click', e => {
+    const on = e.currentTarget.closest('.traj').classList.toggle('show-all');
+    e.currentTarget.textContent = on ? 'Focus selected role' : 'Show all roles (' + document.querySelectorAll('#traj-blocks .traj-card').length + ')';
+  });
+
+  function runCmd(raw) {
+    const parts = raw.trim().split(/\s+/);
+    const op = (parts[0] || '').toLowerCase();
+    const arg = parts.slice(1).join(' ').toLowerCase();
+    if (!op) return;
+    if (op === 'help') {
+      cliPrint('Commands: <code>filter &lt;term&gt;</code> · <code>open &lt;idmp|cobotsim|conesim|mono|drone|carbon|harness&gt;</code> · <code>goto &lt;section&gt;</code> · <code>whoami</code> · <code>reset</code>');
+    } else if (op === 'whoami') {
+      scrollToEl(document.getElementById('about'));
+      cliPrint('<strong>Daksh Vakharia</strong> — B.Eng. Mechatronics @ THWS (2.28) · Research Assistant @ ttz Kitzingen &amp; CERI · Available from mid-February 2027.');
+    } else if (op === 'reset' || op === 'clear') {
+      setPjText(''); cliOut.hidden = true; cliInput.value = '';
+    } else if (op === 'filter') {
+      const t = arg || 'all';
+      if (t === 'all') { setPjText(''); cliPrint('Showing all projects.'); }
+      else { setPjText(t); cliPrint('Filtered projects by <code>' + t + '</code>.'); }
+      scrollToEl(document.getElementById('projects'));
+    } else if (op === 'open') {
+      if (PROJECTS[arg]) openModal(arg); else cliPrint('Unknown project. Try <code>open idmp</code>.');
+    } else if (op === 'goto') {
+      const el = document.getElementById(arg);
+      if (el && el.tagName === 'SECTION') scrollToEl(el); else cliPrint('Unknown section. Try <code>goto experience</code>.');
+    } else {
+      cliPrint('Unknown command: <code>' + op + '</code>. Type <code>help</code>.');
+    }
+  }
+
+  cliForm.addEventListener('submit', e => { e.preventDefault(); runCmd(cliInput.value); });
+  document.querySelectorAll('.cli-chip').forEach(c => c.addEventListener('click', () => runCmd(c.dataset.cmd)));
+  document.getElementById('cli-out-dismiss').addEventListener('click', () => { cliOut.hidden = true; });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') { e.preventDefault(); cliInput.focus(); }
+  });
+
+  document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => {
+    const el = document.getElementById(b.dataset.nav); if (el) scrollToEl(el);
+  }));
+  const copyBtn = document.getElementById('hero-copy-email');
+  copyBtn.addEventListener('click', () => {
+    const done = () => { copyBtn.textContent = 'Copied ✓'; setTimeout(() => { copyBtn.textContent = 'Copy Email'; }, 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText('daksh.vakharia@study.thws.de').then(done, done); else done();
+  });
+
   const wrap = document.getElementById('traj-blocks');
   const btns = [...document.querySelectorAll('.tw[data-i]')];
   const order = [4,3,2,1,0];
   wrap.innerHTML = order.map(i => { const r = ROLES[i]; return `<article class="traj-card" id="traj-b${i}"><div class="tc-top"><div><div class="tc-title">${r.title}</div><div class="tc-org">${r.org}</div></div><div class="tc-per">${r.per}</div></div><ul class="tc-list">${r.bul.map(b => `<li>${b}</li>`).join('')}</ul>${r.media ? `<div class="tc-bg${r.media.fit === 'contain' ? ' tc-bg-contain' : ''}" aria-hidden="true">${r.media.type === 'video' ? `<video src="${r.media.src}" autoplay muted loop playsinline></video>` : `<img src="${r.media.src}" alt="" loading="lazy">`}</div>` : ''}${SKILLS[i] ? `<button class="tc-skills" type="button" data-i="${i}">Skills used →</button>` : ''}</article>`; }).join('');
+  setActiveRole(4);
   const panel = document.getElementById('main-panel');
   let litTimer;
   function clearSkillsFocus() {
@@ -908,7 +1134,7 @@
     const i = +b.dataset.i;
     btns.forEach(x => x.classList.toggle('on', x === b));
     const el = document.getElementById('traj-b' + i);
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setActiveRole(i);
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
     setTimeout(() => el.classList.remove('flash'), 1800);
   }));
