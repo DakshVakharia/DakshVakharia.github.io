@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daksh Vakharia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+    body { font-family: 'Outfit', sans-serif; background: #030408; color: #c8e8f8; }
+
+    :root {
+      --ac:  #00d4ff;
+      --ac2: rgba(0,212,255,0.5);
+      --ag:  rgba(0,212,255,0.18);
+      --ad:  rgba(0,212,255,0.07);
+      --br:  rgba(0,212,255,0.14);
+      --bs:  rgba(0,100,180,0.1);
+      --tx:  #c8e8f8;
+      --tm:  rgba(140,190,220,0.55);
+      --td:  rgba(60,100,140,0.4);
+      --cb:  rgba(5,10,22,0.82);
+      --sf:  rgba(8,16,32,0.9);
+    }
+
+    /* ── Point Cloud Canvas (fixed background) ── */
+    #bg-img { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: url("media/hud-bg.svg?v=3") center / cover no-repeat; opacity: 0.22; }
+
+    /* ── Layout shell ── */
+    .layout { position: relative; z-index: 1; display: flex; width: 100vw; height: 100vh; }
+
+    /* ═══════════════ SIDEBAR ═══════════════ */
+    .sb {
+      width: 268px; min-width: 268px; height: 100vh; flex-shrink: 0;
+      background: rgba(2,4,14,0.86);
+      backdrop-filter: blur(28px) saturate(1.3);
+      -webkit-backdrop-filter: blur(28px) saturate(1.3);
+      border-right: 1px solid rgba(0,100,180,0.13);
+      display: flex; flex-direction: column;
+      padding: 36px 0 28px;
+    }
+
+    /* Profile */
+    .sb-profile { padding: 0 26px 24px; border-bottom: 1px solid rgba(0,100,180,0.1); flex-shrink: 0; }
+    .sb-photo {
+      width: 68px; height: 68px; border-radius: 50%;
+      border: 1.5px solid var(--ac);
+      background: radial-gradient(circle at 38% 38%, rgba(0,212,255,0.15), rgba(0,10,30,0.6));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Outfit', sans-serif; font-size: 19px; font-weight: 800;
+      color: var(--ac); margin-bottom: 14px; flex-shrink: 0;
+      box-shadow: 0 0 18px var(--ag), inset 0 0 18px rgba(0,0,0,0.5);
+      transition: box-shadow 0.3s; overflow: hidden; padding: 0;
+    }
+    .sb-photo:hover { box-shadow: 0 0 28px var(--ag), inset 0 0 18px rgba(0,0,0,0.5); }
+    .sb-name { font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 800; color: var(--tx); letter-spacing: -0.3px; margin-bottom: 7px; line-height: 1.2; }
+    .sb-roles { display: flex; flex-direction: column; gap: 2px; }
+    .sb-role { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--tm); line-height: 1.5; }
+    .sb-role-a { color: var(--ac); }
+
+    /* Trajectory Nav */
+    .sb-nav-wrap { flex: 1; padding: 22px 0 0; display: flex; flex-direction: column; min-height: 0; }
+    .sb-nav-label { font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--td); padding: 0 26px; margin-bottom: 6px; }
+    .sb-traj { flex: 1; display: flex; flex-direction: column; padding: 8px 26px; position: relative; }
+
+    /* The dashed path line */
+    .sb-traj::before {
+      content: '';
+      position: absolute;
+      left: calc(26px + 4px);
+      top: 16px; bottom: 16px;
+      width: 1px;
+      background: repeating-linear-gradient(to bottom,
+        rgba(0,180,255,0.22) 0px, rgba(0,180,255,0.22) 3px,
+        transparent 3px, transparent 9px);
+      z-index: 0;
+    }
+    /* Active fill line */
+    .sb-traj-fill {
+      position: absolute;
+      left: calc(26px + 4px);
+      top: 16px;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--ac), rgba(0,180,255,0.35));
+      box-shadow: 0 0 5px var(--ag);
+      transition: height 0.45s cubic-bezier(0.4,0,0.2,1);
+      z-index: 0;
+      height: 0;
+    }
+
+    .sb-item { display: flex; align-items: center; gap: 14px; padding: 8px 0; cursor: pointer; position: relative; z-index: 1; }
+    .sb-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      border: 1.5px solid rgba(0,140,200,0.35);
+      background: rgba(3,6,18,0.9);
+      flex-shrink: 0; transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+    .sb-item:hover .sb-dot,
+    .sb-item.on .sb-dot { border-color: var(--ac); background: var(--ac); box-shadow: 0 0 10px var(--ag); }
+    .sb-item-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; color: var(--td); transition: color 0.25s; letter-spacing: 0.3px; }
+    .sb-item:hover .sb-item-label, .sb-item.on .sb-item-label { color: var(--tx); }
+    .sb-item-idx { font-family: 'JetBrains Mono', monospace; font-size: 8px; color: var(--ac); opacity: 0.3; margin-left: auto; transition: opacity 0.25s; }
+    .sb-item:hover .sb-item-idx, .sb-item.on .sb-item-idx { opacity: 0.9; }
+
+    /* Sidebar footer */
+    .sb-footer { padding: 16px 26px 0; border-top: 1px solid rgba(0,100,180,0.1); flex-shrink: 0; }
+    .sb-loc { display: flex; align-items: center; gap: 5px; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--td); margin-bottom: 14px; }
+    .sb-contact { display: flex; flex-direction: column; gap: 8px; }
+    .sb-ci { display: flex; align-items: center; gap: 7px; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--tm); text-decoration: none; transition: color 0.2s; word-break: break-all; }
+    .sb-ci:hover { color: var(--ac); }
+
+    /* ═══════════════ MAIN ═══════════════ */
+    .main-panel {
+      flex: 1; height: 100vh; overflow-y: auto; overflow-x: hidden;
+      padding: 54px 58px 100px;
+      scrollbar-width: thin; scrollbar-color: rgba(0,180,255,0.15) transparent;
+    }
+    .main-panel::-webkit-scrollbar { width: 2px; }
+    .main-panel::-webkit-scrollbar-thumb { background: rgba(0,180,255,0.18); border-radius: 1px; }
+
+    /* Sections */
+    .sec { margin-bottom: 72px; opacity: 0; transform: translateY(14px); transition: opacity 0.52s ease, transform 0.52s ease; }
+    .sec.vis { opacity: 1; transform: none; }
+
+    /* Section header — coordinate style */
+    .sec-hd { display: flex; align-items: center; gap: 0; margin-bottom: 34px; }
+    .sec-coord { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--ac); opacity: 0.45; margin-right: 8px; }
+    .sec-sep { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--ac); opacity: 0.25; margin-right: 8px; }
+    .sec-slug { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--ac); margin-right: 18px; }
+    .sec-ln { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(0,180,255,0.18), transparent); }
+
+    /* ── About / Hero ── */
+    .hero-wrap { position: relative; }
+    .hero-bg-traj {
+      position: absolute; inset: -24px -10px -10px -10px;
+      width: calc(100% + 20px); height: calc(100% + 34px);
+      pointer-events: none; opacity: 0.55; z-index: 0;
+    }
+    .hero-wrap > :not(.hero-bg-traj) { position: relative; z-index: 1; }
+    .hero-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(44px, 5.5vw, 72px);
+      font-weight: 800; line-height: 0.92;
+      letter-spacing: -2.5px; color: var(--tx);
+      margin-bottom: 10px;
+    }
+    .hero-sub { font-family: 'Outfit', sans-serif; font-size: clamp(18px, 2vw, 24px); font-weight: 500; color: var(--ac); margin-bottom: 22px; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 26px; }
+    .hero-tag { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--tm); border: 1px solid rgba(0,100,180,0.2); padding: 4px 11px; border-radius: 3px; }
+    .hero-tag-a { color: var(--ac); border-color: var(--br); background: var(--ad); }
+    .about-p { font-size: 14px; line-height: 1.84; color: rgba(180,215,235,0.75); max-width: 650px; text-wrap: pretty; }
+    .about-p em { color: var(--ac); font-style: normal; font-weight: 600; }
+
+    /* ── Experience — trajectory timeline ── */
+    .tl { display: flex; flex-direction: column; }
+    .tl-item { display: grid; grid-template-columns: 144px 1fr; gap: 22px; padding-bottom: 38px; }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-meta { padding-top: 6px; }
+    .tl-period { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--tm); line-height: 1.8; }
+    .tl-org { font-family: 'JetBrains Mono', monospace; font-size: 8.5px; color: var(--ac); margin-top: 3px; opacity: 0.7; }
+    .tl-body { border-left: 1px dashed rgba(0,180,255,0.16); padding-left: 22px; position: relative; }
+    /* Waypoint dot on timeline */
+    .tl-wp {
+      width: 10px; height: 10px; border-radius: 50%;
+      border: 1.5px solid rgba(0,160,210,0.45);
+      background: #030810;
+      position: absolute; left: -5.5px; top: 6px;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+    .tl-body:hover .tl-wp { border-color: var(--ac); background: var(--ac); box-shadow: 0 0 12px var(--ag); }
+    /* Hover-expand title */
+    .tl-title {
+      font-size: 14px; font-weight: 600; color: var(--tx);
+      line-height: 1.3; margin-bottom: 0;
+      display: flex; align-items: center; gap: 10px;
+      cursor: default; transition: color 0.22s;
+    }
+    .tl-hint { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--ac); opacity: 0.3; letter-spacing: 2px; transition: opacity 0.2s; }
+    .tl-body:hover .tl-title { color: var(--ac); }
+    .tl-body:hover .tl-hint { opacity: 0; }
+    .tl-blist {
+      list-style: none; max-height: 0; overflow: hidden; opacity: 0;
+      display: flex; flex-direction: column; gap: 6px;
+      transition: max-height 0.44s cubic-bezier(0.4,0,0.2,1), opacity 0.3s ease, margin-top 0.3s ease;
+    }
+    .tl-body:hover .tl-blist { max-height: 520px; opacity: 1; margin-top: 12px; }
+    .tl-b { font-size: 12.5px; line-height: 1.7; color: var(--tm); padding-left: 16px; position: relative; text-wrap: pretty; }
+    .tl-b::before { content: '→'; position: absolute; left: 0; color: var(--ac); opacity: 0.38; font-size: 10px; top: 2px; }
+
+    /* ── Education ── */
+    .edu-card {
+      background: var(--cb); border: 1px solid rgba(0,100,180,0.15);
+      border-radius: 8px; padding: 24px 28px;
+      display: flex; justify-content: space-between; align-items: center;
+      backdrop-filter: blur(12px); transition: border-color 0.2s;
+    }
+    .edu-card:hover { border-color: var(--br); }
+    .edu-deg { font-family: 'Outfit', sans-serif; font-size: 19px; font-weight: 800; color: var(--tx); margin-bottom: 5px; letter-spacing: -0.4px; }
+    .edu-sch { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ac); margin-bottom: 4px; }
+    .edu-per { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--tm); }
+    .edu-gpa { font-family: 'Outfit', sans-serif; font-size: 46px; font-weight: 800; color: var(--ac); line-height: 1; }
+    .edu-glab { font-family: 'JetBrains Mono', monospace; font-size: 8px; color: var(--tm); letter-spacing: 2px; text-align: right; margin-top: 4px; text-transform: uppercase; }
+
+    /* ── Skills ── */
+    .sk-grid { display: grid; grid-template-columns: fit-content(130px) 1fr; column-gap: 14px; row-gap: 18px; align-items: start; }
+    .sk-row { display: contents; }
+    .sk-gname { font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: rgba(120,170,200,0.7); padding-top: 5px; }
+    .sk-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sk-tag {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      color: rgba(200,235,248,0.92); background: rgba(0,180,255,0.08);
+      border: 1px solid rgba(0,180,255,0.24); border-radius: 3px;
+      padding: 4px 10px; cursor: default;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .sk-tag:hover { background: rgba(0,180,255,0.16); border-color: var(--ac); color: var(--ac); }
+    .lang-row { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+    .lang-badge { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--tm); border: 1px solid rgba(0,100,180,0.14); padding: 4px 12px; border-radius: 3px; }
+
+    /* ── Projects ── */
+    .pj-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; }
+    .pj-card {
+      background: var(--cb); border: 1px solid rgba(0,100,180,0.14);
+      border-radius: 8px; padding: 20px 22px;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.25s, transform 0.25s, background 0.25s; cursor: pointer;
+    }
+    .pj-card:hover { border-color: var(--br); transform: translateY(-3px); background: var(--sf); }
+    .pj-org { font-family: 'JetBrains Mono', monospace; font-size: 8.5px; color: var(--ac); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; opacity: 0.65; }
+    .pj-title { font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 800; color: var(--tx); margin-bottom: 9px; letter-spacing: -0.3px; }
+    .pj-desc { font-size: 12.5px; line-height: 1.68; color: var(--tm); margin-bottom: 13px; text-wrap: pretty; }
+    .pj-media { width: 100%; height: 170px; margin: 10px 0 13px; border-radius: 6px; overflow: hidden; background: rgba(0,20,40,0.5); }
+    .pj-media img, .pj-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pj-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+    .pj-link { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ac); text-decoration: none; border: 1px solid var(--br); border-radius: 4px; padding: 5px 9px; white-space: nowrap; transition: background .2s, color .2s; }
+    .pj-link:hover, .pj-link:focus-visible { background: rgba(0,212,255,0.16); color: #fff; outline: none; }
+    .pj-badge { margin-left: 8px; padding: 1px 6px; border: 1px solid var(--ac); border-radius: 3px; color: var(--ac); opacity: 1; }
+    .pj-more { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; color: var(--ac); margin-left: 10px; letter-spacing: 0.5px; }
+    .pj-upcoming { border-style: dashed; }
+    .modal-gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .modal-gal figure { margin: 0; }
+    .modal-gal video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: #000; display: block; }
+    .modal-gal figcaption { font-size: 12px; color: var(--tm); margin-top: 6px; }
+    .modal-gal-empty { border: 1px dashed var(--br); border-radius: 6px; padding: 22px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(140,190,220,0.75); margin-bottom: 18px; }
+    .pj-tech { display: flex; flex-wrap: wrap; gap: 5px; }
+    .pj-t { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--ac); background: var(--ad); padding: 2px 7px; border-radius: 2px; }
+
+    /* ── Contact ── */
+    .ct-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+    .ct-card {
+      background: var(--cb); border: 1px solid rgba(0,100,180,0.14);
+      border-radius: 8px; padding: 18px 20px;
+      display: flex; align-items: center; gap: 14px;
+      text-decoration: none; backdrop-filter: blur(12px);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .ct-card:hover { border-color: var(--br); background: var(--sf); }
+    .ct-ico { width: 34px; height: 34px; border-radius: 6px; background: var(--ad); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--ac); border: 1px solid var(--br); }
+    .ct-lbl { font-family: 'JetBrains Mono', monospace; font-size: 8px; color: var(--tm); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 3px; }
+    .ct-val { font-size: 12px; color: var(--tx); font-weight: 500; word-break: break-all; }
+
+    /* ── Project Modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(2,4,14,0.88);
+      backdrop-filter: blur(18px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.28s ease;
+      padding: 24px;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: rgba(5,10,24,0.97);
+      border: 1px solid rgba(0,180,255,0.2);
+      border-radius: 12px;
+      width: 100%; max-width: 680px;
+      max-height: 84vh;
+      overflow-y: auto;
+      scrollbar-width: thin; scrollbar-color: rgba(0,180,255,0.15) transparent;
+      transform: scale(0.96) translateY(14px);
+      transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: 0 40px 100px rgba(0,0,0,0.75), 0 0 0 1px rgba(0,180,255,0.07);
+    }
+    .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+    .modal-header {
+      padding: 26px 28px 22px;
+      border-bottom: 1px solid rgba(0,100,180,0.14);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    }
+    .modal-org { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--ac); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; opacity: 0.72; }
+    .modal-title { font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 800; color: var(--tx); letter-spacing: -0.5px; margin-bottom: 14px; line-height: 1.1; }
+    .modal-tech { display: flex; flex-wrap: wrap; gap: 6px; }
+    .modal-t { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ac); background: var(--ad); padding: 3px 9px; border-radius: 3px; }
+    .modal-close {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid rgba(0,100,180,0.2);
+      background: rgba(0,180,255,0.05); color: var(--tm);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .modal-close:hover { color: var(--tx); border-color: var(--br); background: var(--ad); }
+    .modal-body { padding: 28px; }
+    .modal-placeholder {
+      background: rgba(0,180,255,0.025);
+      border: 1px dashed rgba(0,180,255,0.14);
+      border-radius: 8px; padding: 48px 28px; text-align: center;
+    }
+    .modal-ph-icon { font-size: 26px; color: rgba(0,180,255,0.18); margin-bottom: 14px; }
+    .modal-ph-text { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--td); letter-spacing: 1px; }
+
+
+    /* ── Experience trajectory ── */
+    .traj-map { position: relative; width: 100%; aspect-ratio: 1220 / 1680; max-width: 620px; margin: 8px auto 18px; }
+    .traj-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .traj-media { position: absolute; border-radius: 6px; overflow: hidden; }
+    .media-img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.35;
+      -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, #000 50%, transparent 100%);
+              mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, #000 50%, transparent 100%); }
+    .code-bg { position: absolute; inset: 0; overflow: hidden; background: #05080f; opacity: 0.5;
+      -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 50%, #000 55%, transparent 100%);
+              mask-image: radial-gradient(ellipse 85% 80% at 50% 50%, #000 55%, transparent 100%); }
+    .code-bg pre { margin: 0; padding: 14px 0 0 10px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; line-height: 1.55; color: #c8d3e0; white-space: pre;
+      transform: perspective(700px) rotateY(16deg) rotateX(4deg) scale(1.08); transform-origin: 0 0; }
+    .code-bg i { font-style: normal; }
+    .code-bg .ln { display: inline-block; width: 22px; margin-right: 10px; text-align: right; color: #3e5168; }
+    .code-bg .k { color: #c678dd; } .code-bg .t { color: #e5c07b; } .code-bg .f { color: #61afef; }
+    .code-bg .s { color: #98c379; } .code-bg .n { color: #d19a66; } .code-bg .c { color: #7f8c9a; }
+    .traj-media-bleed { left: calc(-1 * var(--bleed, 0px)); width: calc(var(--bleed, 0px) + 48%); border-radius: 0; }
+    .media-img-left { opacity: 0.4; mix-blend-mode: screen;
+      -webkit-mask-image: radial-gradient(ellipse 100% 62% at 0% 50%, #000 15%, rgba(0,0,0,0.5) 50%, transparent 100%);
+              mask-image: radial-gradient(ellipse 100% 62% at 0% 50%, #000 15%, rgba(0,0,0,0.5) 50%, transparent 100%); }
+    .media-img-right { opacity: 0.4; mix-blend-mode: screen;
+      -webkit-mask-image: radial-gradient(ellipse 100% 62% at 100% 50%, #000 15%, rgba(0,0,0,0.5) 50%, transparent 100%);
+              mask-image: radial-gradient(ellipse 100% 62% at 100% 50%, #000 15%, rgba(0,0,0,0.5) 50%, transparent 100%); }
+    .media-logo { width: 100%; height: 100%; display: block; object-fit: contain; object-position: 100% 50%; opacity: 0.3;
+      -webkit-mask-image: radial-gradient(ellipse 90% 100% at 100% 50%, #000 25%, transparent 100%);
+              mask-image: radial-gradient(ellipse 90% 100% at 100% 50%, #000 25%, transparent 100%); }
+    .tw-thws-logo { height: 34px; filter: drop-shadow(0 0 8px rgba(0,212,255,0.45)); width: auto; display: block; }
+    .media-video { object-fit: contain; object-position: 100% 50%; opacity: 0.85; mix-blend-mode: screen;
+      -webkit-mask-image: linear-gradient(to left, #000 0%, #000 55%, rgba(0,0,0,0.5) 78%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
+      -webkit-mask-composite: source-in;
+              mask-image: linear-gradient(to left, #000 0%, #000 55%, rgba(0,0,0,0.5) 78%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
+              mask-composite: intersect; }
+    .media-robot { width: 100%; height: 100%; object-fit: contain; object-position: 0% 50%; display: block; opacity: 0.25; mix-blend-mode: screen;
+    }
+    .media-logo-l { object-position: 12% 50%; -webkit-mask-image: radial-gradient(ellipse 90% 100% at 0% 50%, #000 25%, transparent 100%); mask-image: radial-gradient(ellipse 90% 100% at 0% 50%, #000 25%, transparent 100%); }
+    .media-video-l { object-position: 0% 50%;
+      -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.9) 42%, rgba(0,0,0,0.3) 56%, transparent 78%), linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+              mask-image: linear-gradient(to right, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.9) 42%, rgba(0,0,0,0.3) 56%, transparent 78%), linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%); }
+    .traj-media image-slot { opacity: 0.35; transition: opacity .3s; }
+    .traj-media:hover image-slot { opacity: 0.5; }
+    .tw, .tw-end { position: absolute; transform: translate(-50%, -50%); background: none; border: 0; padding: 0; font: inherit; color: inherit; }
+    .tw { cursor: pointer; }
+    .tw-dot { display: block; width: 12px; height: 12px; border-radius: 50%; background: rgba(0,180,255,0.2); border: 1.5px solid rgba(0,180,255,0.7); transition: background .2s, box-shadow .2s; }
+    .tw.on .tw-dot, .tw:focus-visible .tw-dot { background: var(--ac); box-shadow: 0 0 14px var(--ag); }
+    .tw:focus-visible { outline: none; }
+    .tw-cap .tw-dot { width: 8px; height: 8px; background: var(--ac); border-color: var(--ac); }
+    .tw-now { position: absolute; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--ac); }
+    .tw-start .tw-dot { width: 14px; height: 14px; background: var(--ac); border-color: var(--ac); box-shadow: 0 0 16px var(--ag); }
+    .tw-lbl { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; text-align: center; font-family: 'JetBrains Mono', monospace; display: flex; flex-direction: column; gap: 2px; }
+    .tw-up .tw-lbl { bottom: calc(100% + 8px); }
+    .tw-dn .tw-lbl, .tw-start .tw-lbl { top: calc(100% + 8px); }
+    .tw-start .tw-lbl { left: auto; right: 0; transform: none; text-align: right; }
+    .tw-r .tw-lbl { left: calc(100% + 10px); top: 50%; transform: translateY(-50%); text-align: left; }
+    .tw-l .tw-lbl { left: auto; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); text-align: right; }
+    .tw-now-l { bottom: calc(100% + 6px); font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--ac); }
+    .tw-thws { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .tw-thws-name { font-weight: 800; font-size: 16px; letter-spacing: 2px; color: var(--tx); }
+    .tw-per { font-size: 9px; color: rgba(120,170,200,0.75); letter-spacing: 1px; }
+    .tw-name { font-size: 11px; font-weight: 600; color: var(--tx); }
+    .tw-sub { font-size: 10px; color: rgba(160,200,225,0.8); }
+    .tw.on .tw-name, .tw-start .tw-name { color: var(--ac); }
+    .tw .tw-name, .tw .tw-sub, .tw .tw-per { transition: color .2s; }
+    .tw:hover .tw-dot { background: var(--ac); box-shadow: 0 0 14px var(--ag); }
+    .tw:hover .tw-name, .tw:hover .tw-sub, .tw:hover .tw-per, .tw:focus-visible .tw-name { color: #ffffff; }
+    .traj-hint { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 1px; color: rgba(120,170,200,0.75); margin: -6px 0 14px; }
+    .traj-blocks { display: flex; flex-direction: column; gap: 12px; }
+    .traj-card { transition: border-color .4s, box-shadow .4s; scroll-margin: 24px; }
+    .traj-card.flash { border-color: var(--ac); box-shadow: 0 0 0 1px var(--ac), 0 0 24px var(--ag); }
+    .traj-card { border: 1px solid var(--br); background: var(--cb); border-radius: 8px; padding: 18px 22px; }
+    .tc-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .tc-title { font-size: 17px; font-weight: 700; color: var(--tx); }
+    .tc-org { font-size: 13px; color: var(--ac); margin-top: 2px; }
+    .tc-per { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(120,170,200,0.8); }
+    .tc-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .tc-list li { font-size: 13.5px; line-height: 1.6; color: rgba(180,215,235,0.85); padding-left: 16px; position: relative; }
+    .tc-list li::before { content: ''; position: absolute; left: 0; top: 9px; width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--ac); }
+    @media (max-width: 740px) { .tw-name { font-size: 9px; } .tw-sub { font-size: 8px; } .tw-per { display: none; } }
+
+    .tc-skills { margin-top: 14px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.5px; color: var(--ac); background: var(--ad); border: 1px solid var(--br); border-radius: 4px; padding: 7px 12px; cursor: pointer; transition: background .2s, color .2s; }
+    .tc-skills:hover, .tc-skills:focus-visible { background: rgba(0,212,255,0.18); color: #fff; outline: none; }
+    .sk-tag { transition: background .3s, border-color .3s, color .3s, opacity .3s, box-shadow .3s; }
+    .sk-grid.focus .sk-tag:not(.lit) { opacity: 0.3; }
+    .sk-tag-2l { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.2; }
+    .sk-tag-2l small { font-size: 0.78em; opacity: 0.75; }
+    .sk-tag.lit { background: rgba(0,212,255,0.22); border-color: var(--ac); color: #fff; box-shadow: 0 0 12px var(--ag); }
+    /* Mobile */
+    @media (max-width: 740px) {
+      body { overflow: auto; }
+      .layout { flex-direction: column; height: auto; }
+      .sb { width: 100%; height: auto; }
+      .sb-nav-wrap { padding: 18px 0 0; }
+      .sb-traj { flex-direction: row; flex-wrap: wrap; gap: 4px; padding: 4px 20px; }
+      .sb-traj::before, .sb-traj-fill { display: none; }
+      .sb-item { padding: 4px 10px; border: 1px solid rgba(0,100,180,0.15); border-radius: 4px; }
+      .sb-item-idx { display: none; }
+      .main-panel { height: auto; overflow: visible; padding: 28px 20px 60px; }
+      .tl-item { grid-template-columns: 1fr; gap: 4px; }
+      .sk-grid { grid-template-columns: 1fr; row-gap: 6px; }
+      .sk-tags { margin-bottom: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- PROJECT MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-org" id="modal-org"></div>
+        <div class="modal-title" id="modal-title"></div>
+        <div class="modal-tech" id="modal-tech"></div>
+      </div>
+      <button class="modal-close" id="modal-close" aria-label="Close">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div id="bg-img" aria-hidden="true"></div>
+
+<script src="image-slot.js"></script>
+
+<div class="layout">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sb">
+    <div class="sb-profile">
+      <div class="sb-photo"><img src="media/profile.jpg?v=1" alt="Daksh Vakharia" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;"></div>
+      <div class="sb-name">Daksh Vakharia</div>
+      <div class="sb-roles">
+        <span class="sb-role sb-role-a">B.Eng. Mechatronics – THWS</span>
+        <span class="sb-role">Research Assistant – CERI &amp; ttz</span>
+        <span class="sb-role">Programming Tutor</span>
+      </div>
+    </div>
+
+    <div class="sb-nav-wrap">
+      <div class="sb-nav-label">Trajectory</div>
+      <div class="sb-traj" id="sb-traj">
+        <div class="sb-traj-fill" id="traj-fill"></div>
+        <div class="sb-item on" data-target="about"><div class="sb-dot"></div><span class="sb-item-label">about</span><span class="sb-item-idx">01</span></div>
+        <div class="sb-item" data-target="experience"><div class="sb-dot"></div><span class="sb-item-label">experience</span><span class="sb-item-idx">02</span></div>
+        <div class="sb-item" data-target="education"><div class="sb-dot"></div><span class="sb-item-label">education</span><span class="sb-item-idx">03</span></div>
+        <div class="sb-item" data-target="skills"><div class="sb-dot"></div><span class="sb-item-label">skills</span><span class="sb-item-idx">04</span></div>
+        <div class="sb-item" data-target="projects"><div class="sb-dot"></div><span class="sb-item-label">projects</span><span class="sb-item-idx">05</span></div>
+        <div class="sb-item" data-target="contact"><div class="sb-dot"></div><span class="sb-item-label">contact</span><span class="sb-item-idx">06</span></div>
+      </div>
+    </div>
+
+    <div class="sb-footer">
+      <div class="sb-loc">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        Schweinfurt, Germany
+      </div>
+      <div class="sb-contact">
+        <a href="mailto:daksh.vakharia@study.thws.de" class="sb-ci">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          daksh.vakharia@study.thws.de
+        </a>
+        <a href="tel:+491777214254" class="sb-ci">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.5 9.32a19.79 19.79 0 0 1-3.07-8.68A2 2 0 0 1 3.44 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.4a16 16 0 0 0 6.29 6.29l.79-.79a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          +49 177 7214254
+        </a>
+        <a href="https://www.linkedin.com/in/daksh-vakharia-9241ba239" target="_blank" rel="noopener" class="sb-ci">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          linkedin.com/in/daksh-vakharia-9241ba239
+        </a>
+        <a href="https://github.com/DakshVakharia" target="_blank" rel="noopener" class="sb-ci">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+          github.com/DakshVakharia
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <main class="main-panel" id="main-panel">
+
+    <!-- ABOUT -->
+    <section class="sec" id="about">
+      <div class="sec-hd">
+        <span class="sec-coord">[01]</span>
+        <span class="sec-sep"> — </span>
+        <span class="sec-slug">/about</span>
+        <div class="sec-ln"></div>
+      </div>
+      <div class="hero-wrap">
+        <h1 class="hero-name">Daksh Vakharia</h1>
+        <p class="hero-sub">I make robots</p>
+        <div class="hero-tags">
+          <span class="hero-tag hero-tag-a">B.Eng. Mechatronics</span>
+          <span class="hero-tag">Research Assistant – CERI &amp; ttz</span>
+          <span class="hero-tag">Formula Student Driverless</span>
+          <span class="hero-tag">Programming Tutor</span>
+        </div>
+        <p class="about-p">This is just another AI-generated website to illustrate my work and skills.<br>I make software for robots, from perception to motion planning. I am a research assistant at <em>ttz Kitzingen</em> and <em>CERI</em>. I specialise in perception pipelines with <em>RGB-D cameras</em> and <em>sensor fusion</em>. I write <em>C++</em> every day and <em>Python</em> occasionally. I have some experience with programming, having been a tutor at my university for almost a year, and with a number of robotics projects in <em>ROS2</em>. Looking for internships from <em>March 2027</em>.</p>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section class="sec" id="experience">
+      <div class="sec-hd">
+        <span class="sec-coord">[02]</span><span class="sec-sep"> — </span><span class="sec-slug">/experience</span><div class="sec-ln"></div>
+      </div>
+      <div class="traj">
+        <div class="traj-map">
+          <div class="traj-media" style="left:calc(-1 * var(--bleed, 0px));top:0%;width:calc(var(--bleed, 0px) + 48%);height:33%;border-radius:0;"><img class="media-robot" src="media/ur5e.png?v=7" alt="" aria-hidden="true"></div>
+          <div class="traj-media" style="left:44%;top:36%;width:calc(56% + var(--bleed-r, 0px));height:24%;"><video class="media-img media-video" src="media/mono-depth.mp4" autoplay muted loop playsinline aria-hidden="true"></video></div>
+          <div class="traj-media" style="left:calc(-1 * var(--bleed, 0px));top:55%;width:calc(var(--bleed, 0px) + 48%);height:22%;border-radius:0;"><img class="media-img media-img-left" src="media/code.jpg" alt="" aria-hidden="true"></div>
+          <div class="traj-media" style="left:54%;top:80%;width:calc(46% + var(--bleed-r, 0px));height:20%;border-radius:0;"><img class="media-logo" src="media/thws-emblem-cyan.svg" alt=""></div>
+          <svg class="traj-svg" viewBox="70 330 1220 1680" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 680.0 1929.4 L 680.0 968.4" fill="none" stroke="rgba(0,180,255,0.35)" stroke-width="1.5" stroke-dasharray="6,4" vector-effect="non-scaling-stroke"/>
+            <path d="M 680.0 1929.4 L 680.0 968.4" fill="none" stroke="rgba(0,212,255,0.85)" stroke-width="1.5" stroke-dasharray="120,1880" vector-effect="non-scaling-stroke"><animate attributeName="stroke-dashoffset" from="0" to="-2000" dur="5s" repeatCount="indefinite"/></path>
+            <path d="M 680.0 968.4 L 558.0 884.4 L 558.0 410.0" fill="none" stroke="rgba(0,180,255,0.35)" stroke-width="1.5" stroke-dasharray="6,4" vector-effect="non-scaling-stroke"/>
+            <path d="M 680.0 968.4 L 558.0 884.4 L 558.0 410.0" fill="none" stroke="rgba(0,212,255,0.85)" stroke-width="1.5" stroke-dasharray="120,1880" vector-effect="non-scaling-stroke"><animate attributeName="stroke-dashoffset" from="960" to="-1040" dur="5s" repeatCount="indefinite"/></path>
+            <path d="M 680.0 968.4 L 802.0 884.4 L 802.0 410.0" fill="none" stroke="rgba(0,180,255,0.35)" stroke-width="1.5" stroke-dasharray="6,4" vector-effect="non-scaling-stroke"/>
+            <path d="M 680.0 968.4 L 802.0 884.4 L 802.0 410.0" fill="none" stroke="rgba(0,212,255,0.85)" stroke-width="1.5" stroke-dasharray="120,1880" vector-effect="non-scaling-stroke"><animate attributeName="stroke-dashoffset" from="960" to="-1040" dur="5s" repeatCount="indefinite"/></path>
+          </svg>
+          <div class="tw-thws" style="left:50%;top:95.2%;"><img class="tw-thws-logo" src="media/thws-emblem-cyan.svg" alt=""><span class="tw-name" style="color:var(--ac);">THWS</span><span class="tw-per">2024.10</span></div>
+          <button class="tw tw-l" data-i="0" style="left:50%;top:86.6%;" aria-label="Formula Student, Electrical Team: show details">
+            <span class="tw-dot"></span>
+            <span class="tw-lbl"><span class="tw-per">2024.11</span><span class="tw-name">Formula Student</span><span class="tw-sub">Electrical Team</span></span>
+          </button>
+          <button class="tw tw-r" data-i="1" style="left:50%;top:65.8%;" aria-label="Student Tutor, C++ Programming: show details">
+            <span class="tw-dot"></span>
+            <span class="tw-lbl"><span class="tw-per">2025.10</span><span class="tw-name">Student Tutor</span><span class="tw-sub">C++ Programming</span></span>
+          </button>
+          <button class="tw tw-l" data-i="2" style="left:50%;top:48.2%;" aria-label="Formula Student, Autonomous Driving: show details">
+            <span class="tw-dot"></span>
+            <span class="tw-lbl"><span class="tw-per">2025.10</span><span class="tw-name">Formula Student</span><span class="tw-sub">Autonomous Driving</span></span>
+          </button>
+          <button class="tw tw-l" data-i="3" style="left:40%;top:20%;" aria-label="Research Assistant, ttz Kitzingen: show details">
+            <span class="tw-dot"></span>
+            <span class="tw-lbl"><span class="tw-per">2026.04</span><span class="tw-name">Research Assistant</span><span class="tw-sub">ttz Kitzingen</span></span>
+          </button>
+          <button class="tw tw-r" data-i="4" style="left:60%;top:20%;" aria-label="Research Assistant, CERI, THWS: show details">
+            <span class="tw-dot"></span>
+            <span class="tw-lbl"><span class="tw-per">2026.04</span><span class="tw-name">Research Assistant</span><span class="tw-sub">CERI, THWS</span></span>
+          </button>
+          <div class="tw-end tw-cap" style="left:40%;top:4.76%;"><span class="tw-dot"></span><span class="tw-lbl tw-now-l">NOW</span></div>
+          <div class="tw-end tw-cap" style="left:60%;top:4.76%;"><span class="tw-dot"></span><span class="tw-lbl tw-now-l">NOW</span></div>
+        </div>
+        <p class="traj-hint">Click a stop to jump to its details</p>
+        <div class="traj-blocks" id="traj-blocks"></div>
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section class="sec" id="education">
+      <div class="sec-hd">
+        <span class="sec-coord">[03]</span><span class="sec-sep"> — </span><span class="sec-slug">/education</span><div class="sec-ln"></div>
+      </div>
+      <div class="edu-card">
+        <div>
+          <div class="edu-deg">B.Eng. — Mechatronics</div>
+          <div class="edu-sch">THWS Schweinfurt</div>
+          <div class="edu-per">2024.10 → present</div>
+          <div class="edu-per">Robotics and Production · Applied Machine Learning</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="edu-gpa">2.28</div>
+          <div class="edu-glab">GRADE</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="sec" id="skills">
+      <div class="sec-hd">
+        <span class="sec-coord">[04]</span><span class="sec-sep"> — </span><span class="sec-slug">/skills</span><div class="sec-ln"></div>
+      </div>
+      <div class="sk-grid">
+        <div class="sk-row"><span class="sk-gname">Programming</span><div class="sk-tags"><span class="sk-tag">C</span><span class="sk-tag sk-tag-2l" data-k="C++17">C++<small>C++17</small></span><span class="sk-tag">Python</span><span class="sk-tag">Arduino Nano</span><span class="sk-tag">ESP32</span><span class="sk-tag">Raspberry Pi</span></div></div>
+        <div class="sk-row"><span class="sk-gname">Robot platforms</span><div class="sk-tags"><span class="sk-tag">UR5e</span><span class="sk-tag">Neura Maira 7</span></div></div>
+        <div class="sk-row"><span class="sk-gname">Middleware and planning</span><div class="sk-tags"><span class="sk-tag">ROS</span><span class="sk-tag">ROS2</span><span class="sk-tag">RViz</span></div></div>
+        <div class="sk-row"><span class="sk-gname">System integration</span><div class="sk-tags"><span class="sk-tag">Driver bring-up</span><span class="sk-tag">Launch files</span><span class="sk-tag">YAML config</span><span class="sk-tag">URDF / xacro</span><span class="sk-tag">Shell scripting</span></div></div>
+        <div class="sk-row"><span class="sk-gname">Industrial controls</span><div class="sk-tags"><span class="sk-tag">PLC (IEC 61131-3)</span></div></div>
+        <div class="sk-row"><span class="sk-gname">Simulation and digital twins</span><div class="sk-tags"><span class="sk-tag">MuJoCo</span><span class="sk-tag">Gazebo</span><span class="sk-tag">Digital twin (RViz)</span></div></div>
+        <div class="sk-row"><span class="sk-gname">Motion planning and control</span><div class="sk-tags"><span class="sk-tag">RMP</span><span class="sk-tag">Potential fields</span><span class="sk-tag">Distance-field avoidance</span><span class="sk-tag">CHOMP</span><span class="sk-tag">Tangential-field avoidance</span></div></div>
+        <div class="sk-row"><span class="sk-gname">2D machine vision</span><div class="sk-tags"><span class="sk-tag">OpenCV</span><span class="sk-tag">YOLO</span><span class="sk-tag">PyTorch</span><span class="sk-tag">TensorFlow</span><span class="sk-tag">NumPy</span><span class="sk-tag">Roboflow</span><span class="sk-tag">Kalman filter tracking</span><span class="sk-tag">Re-identification</span></div></div>
+        <div class="sk-row"><span class="sk-gname">3D machine vision</span><div class="sk-tags"><span class="sk-tag">Open3D</span><span class="sk-tag">PCL</span><span class="sk-tag">Trimesh</span><span class="sk-tag">Point-cloud fusion</span><span class="sk-tag">Registration</span><span class="sk-tag">Normal and curvature estimation</span></div></div>
+        <div class="sk-row"><span class="sk-gname">3D mapping</span><div class="sk-tags"><span class="sk-tag">Euclidean distance fields</span><span class="sk-tag">TSDF / ESDF</span><span class="sk-tag">Octree / KD-tree</span><span class="sk-tag">Incremental map fusion</span></div></div>
+        <div class="sk-row"><span class="sk-gname">Probabilistic modelling</span><div class="sk-tags"><span class="sk-tag">Gaussian process regression</span><span class="sk-tag">GP distance fields</span><span class="sk-tag">Analytic gradients and Hessians</span></div></div>
+        <div class="sk-row"><span class="sk-gname">Camera calibration</span><div class="sk-tags"><span class="sk-tag">ArUco / ChArUco</span><span class="sk-tag">Hand–eye calibration</span><span class="sk-tag">Multi-camera extrinsics</span></div></div>
+        <div class="sk-row"><span class="sk-gname">CAD and 3D modelling</span><div class="sk-tags"><span class="sk-tag">Autodesk Inventor</span><span class="sk-tag">Fusion 360</span><span class="sk-tag">Creo</span></div></div>
+        <div class="sk-row"><span class="sk-gname">Development tools</span><div class="sk-tags"><span class="sk-tag">Linux</span><span class="sk-tag">Git</span></div></div>
+        <div class="sk-row"><span class="sk-gname">Prototyping and hardware</span><div class="sk-tags"><span class="sk-tag">3D printing</span><span class="sk-tag">Carbon fibre lamination</span><span class="sk-tag">Rapid prototyping</span><span class="sk-tag">PCB soldering</span><span class="sk-tag">Grippers</span><span class="sk-tag">Tactile sensors</span></div></div>
+        <div class="sk-row"><span class="sk-gname">Office</span><div class="sk-tags"><span class="sk-tag">MS Word</span><span class="sk-tag">Excel</span><span class="sk-tag">PowerPoint</span></div></div>
+      </div>
+      <div class="lang-row">
+        <span class="lang-badge">English — Fluent</span>
+        <span class="lang-badge">Deutsch — B2</span>
+        <span class="lang-badge">Gujarati, Hindi — Native</span>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="sec" id="projects">
+      <div class="sec-hd">
+        <span class="sec-coord">[05]</span><span class="sec-sep"> — </span><span class="sec-slug">/projects</span><div class="sec-ln"></div>
+      </div>
+      <div class="pj-grid">
+        <div class="pj-card" data-project="idmp">
+          <div class="pj-org">ttz Kitzingen · Industry 5.0</div>
+          <div class="pj-title">Semantics for IDMP<span class="pj-more">▶ Videos</span></div>
+          <div class="pj-media"><video src="media/pick-n-place.mp4" autoplay muted loop playsinline aria-label="UR5e pick and place demonstration"></video></div>
+          <div class="pj-desc">Teaching IDMP, a distance-field framework for safe human–robot collaboration, to recognise what an obstacle is and not only where it is.</div>
+          <div class="pj-foot"><div class="pj-tech"><span class="pj-t">ROS</span><span class="pj-t">C++</span><span class="pj-t">Python</span><span class="pj-t">YOLO</span><span class="pj-t">RGB-D</span><span class="pj-t">Point clouds</span></div></div>
+        </div>
+        <div class="pj-card" data-project="cobotsim">
+          <div class="pj-org">Simulation · GitHub</div>
+          <div class="pj-title">MuJoCo Simulation of a Cobot Workbench</div>
+          <div class="pj-media"><img src="media/cobot-sim.jpg" alt="MuJoCo simulation of the UR5e workcell next to RViz"></div>
+          <div class="pj-desc">A simulated UR5e workcell that publishes the same ROS topics as the real robot and RGB-D camera, so planning and perception code runs unchanged against it.</div>
+          <div class="pj-foot"><div class="pj-tech"><span class="pj-t">Python</span><span class="pj-t">MuJoCo 3</span><span class="pj-t">ROS Noetic</span><span class="pj-t">NumPy</span><span class="pj-t">Trimesh</span></div><a class="pj-link" href="https://github.com/DakshVakharia/Simulation-of-cobot-workbench" target="_blank" rel="noopener">GitHub ↗</a></div>
+        </div>
+        <div class="pj-card" data-project="conesim">
+          <div class="pj-org">Simulation · GitHub</div>
+          <div class="pj-title">MuJoCo ConeVision Sim</div>
+          <div class="pj-media"><image-slot id="pj-conesim" style="width:100%;height:100%;display:block;" shape="rounded" radius="6" placeholder="Drop a picture"></image-slot></div>
+          <div class="pj-desc">A camera-perception simulator for a vehicle whose only sensor is one monocular camera, with exact ground truth for every frame.</div>
+          <div class="pj-foot"><div class="pj-tech"><span class="pj-t">C++</span><span class="pj-t">Python</span><span class="pj-t">MuJoCo</span><span class="pj-t">ROS Noetic</span></div><a class="pj-link" href="https://github.com/DakshVakharia/MuJoCo-ConeVision-Sim" target="_blank" rel="noopener">GitHub ↗</a></div>
+        </div>
+        <div class="pj-card" data-project="mono">
+          <div class="pj-org">Formula Student Driverless</div>
+          <div class="pj-title">Monocular Depth Perception</div>
+          <div class="pj-media"><video src="media/mono-depth.mp4" autoplay muted loop playsinline aria-label="Cones detected by the camera and plotted relative to the car"></video></div>
+          <div class="pj-desc">Distance to the cones from a single camera: a homography corrected live from the car’s pitch and roll, plotted in a bird’s-eye view.</div>
+          <div class="pj-foot"><div class="pj-tech"><span class="pj-t">ROS</span><span class="pj-t">Python</span><span class="pj-t">OpenCV</span><span class="pj-t">ArUco</span></div><a class="pj-link" href="https://github.com/DakshVakharia/Monocular-Depth-perception-for-Cones" target="_blank" rel="noopener">GitHub ↗</a></div>
+        </div>
+        <div class="pj-card pj-upcoming" data-project="drone">
+          <div class="pj-org">Upcoming<span class="pj-badge">Upcoming</span></div>
+          <div class="pj-title">IDMP on a Drone for Site Inspection</div>
+          <div class="pj-desc">Next project: bringing IDMP’s distance-field mapping and planning to a drone for site inspection.</div>
+          <div class="pj-foot"><div class="pj-tech"><span class="pj-t">IDMP</span><span class="pj-t">Drone</span></div></div>
+        </div>
+        <div class="pj-card" data-project="carbon">
+          <div class="pj-org">Formula Student Electrical</div>
+          <div class="pj-title">Carbon Fibre Logger Housing</div>
+          <div class="pj-desc">Data logger enclosure designed from first principles in CAD and laminated in carbon fibre over a 3D-printed mould.</div>
+          <div class="pj-foot"><div class="pj-tech"><span class="pj-t">Autodesk Inventor</span><span class="pj-t">Carbon fibre</span><span class="pj-t">3D printing</span></div></div>
+        </div>
+        <div class="pj-card" data-project="harness">
+          <div class="pj-org">Formula Student Electrical</div>
+          <div class="pj-title">HV/LV Cable Harness</div>
+          <div class="pj-desc">The car’s complete high- and low-voltage wiring harness: modelled in CAD, then built, installed and earthed.</div>
+          <div class="pj-foot"><div class="pj-tech"><span class="pj-t">Autodesk Inventor</span><span class="pj-t">HV/LV systems</span><span class="pj-t">Crimping</span><span class="pj-t">Soldering</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="sec" id="contact">
+      <div class="sec-hd">
+        <span class="sec-coord">[06]</span><span class="sec-sep"> — </span><span class="sec-slug">/contact</span><div class="sec-ln"></div>
+      </div>
+      <div class="ct-grid">
+        <a href="mailto:daksh.vakharia@study.thws.de" class="ct-card">
+          <div class="ct-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+          <div><div class="ct-lbl">Email</div><div class="ct-val">daksh.vakharia@study.thws.de</div></div>
+        </a>
+        <a href="tel:+491777214254" class="ct-card">
+          <div class="ct-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.5 9.32a19.79 19.79 0 0 1-3.07-8.68A2 2 0 0 1 3.44 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.4a16 16 0 0 0 6.29 6.29l.79-.79a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+          <div><div class="ct-lbl">Mobile</div><div class="ct-val">+49 177 7214254</div></div>
+        </a>
+        <a href="https://www.linkedin.com/in/daksh-vakharia-9241ba239" target="_blank" rel="noopener" class="ct-card">
+          <div class="ct-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></div>
+          <div><div class="ct-lbl">LinkedIn</div><div class="ct-val">linkedin.com/in/daksh-vakharia-9241ba239</div></div>
+        </a>
+        <a href="https://github.com/DakshVakharia" target="_blank" rel="noopener" class="ct-card">
+          <div class="ct-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></div>
+          <div><div class="ct-lbl">GitHub</div><div class="ct-val">github.com/DakshVakharia</div></div>
+        </a>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+// ── Navigation & trajectory fill ──────────────────────────────
+(function() {
+  const mainPanel = document.getElementById('main-panel');
+  const sbTraj    = document.getElementById('sb-traj');
+  const trajFill  = document.getElementById('traj-fill');
+  const navItems  = [...sbTraj.querySelectorAll('.sb-item')];
+  const sectionIds = ['about','experience','education','skills','projects','contact'];
+
+  // Stagger sections in on load
+  document.querySelectorAll('.sec').forEach((s, i) => {
+    setTimeout(() => s.classList.add('vis'), 80 + i * 100);
+  });
+
+  // Nav click → scroll to section
+  navItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const el = document.getElementById(item.dataset.target);
+      if (el && mainPanel) mainPanel.scrollTo({ top: el.offsetTop - 48, behavior: 'smooth' });
+    });
+  });
+
+  // Update active item and trajectory fill
+  function updateActive() {
+    const top = mainPanel.scrollTop + 170;
+    let activeIdx = 0;
+    sectionIds.forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el && el.offsetTop <= top) activeIdx = i;
+    });
+
+    navItems.forEach((item, i) => item.classList.toggle('on', i === activeIdx));
+
+    // Compute fill height: from center of first dot to center of active dot
+    const firstItem  = navItems[0];
+    const activeItem = navItems[activeIdx];
+    if (!firstItem || !activeItem || !trajFill) return;
+
+    const firstDot  = firstItem.querySelector('.sb-dot');
+    const activeDot = activeItem.querySelector('.sb-dot');
+    if (!firstDot || !activeDot) return;
+
+    // Position within sbTraj
+    const firstCenter  = firstItem.offsetTop  + (firstItem.offsetHeight  / 2);
+    const activeCenter = activeItem.offsetTop + (activeItem.offsetHeight / 2);
+    const height = Math.max(0, activeCenter - firstCenter);
+
+    trajFill.style.top    = firstCenter + 'px';
+    trajFill.style.height = height + 'px';
+  }
+
+  mainPanel.addEventListener('scroll', updateActive, { passive: true });
+  // Run after layout settles
+  requestAnimationFrame(() => requestAnimationFrame(updateActive));
+})();
+
+// ── Project Modal ──────────────────────────────────────────────
+(function() {
+  const PROJECTS = {"idmp": {"media": [], "org": "ttz Kitzingen · Industry 5.0", "title": "Semantics for IDMP", "tech": ["ROS", "C++", "Python", "YOLO", "RGB-D", "Point clouds"], "details": "IDMP (Interactive Distance Field Mapping and Planning) is an open-source framework for safe human–robot collaboration in shared industrial workspaces, developed in cooperation with UTS Sydney. My work adds semantic perception on top of it: RGB-D cameras and a trained detection model tell the robot what is around it, so the robot can treat people and objects on the workbench differently. Runs on UR5e and Neura Maira 7 cobots under ROS and ROS2.", "link": null}, "cobotsim": {"org": "Simulation · GitHub", "title": "MuJoCo Simulation of a Cobot Workbench", "tech": ["Python", "MuJoCo 3", "ROS Noetic", "NumPy", "Trimesh"], "details": "One physics world serves both the arm and the RGB-D camera, so what the camera sees always matches where the arm is. Real contact physics, a human figure reaching into the shared workspace, movable clutter, depth noise modelled on the real camera and correct optical-frame conventions. Joint states at 125 Hz, camera at 15 Hz. Every script has a self-check mode that verifies the model and ROS interface without launching anything.", "link": "https://github.com/DakshVakharia/Simulation-of-cobot-workbench"}, "conesim": {"org": "Simulation · GitHub", "title": "MuJoCo ConeVision Sim", "tech": ["C++", "Python", "MuJoCo", "ROS Noetic"], "details": "Generates a random cone track in Formula Student Driverless style, builds a MuJoCo scene with cones, trees and roadside objects, drives an open-wheel car around it and publishes the camera feed and exact, occlusion-aware bounding boxes over ROS, with an optional detector-noise model. A C++ node handles 720p at 120 fps. Its output plugs straight into my monocular depth perception package.", "link": "https://github.com/DakshVakharia/MuJoCo-ConeVision-Sim"}, "mono": {"org": "Formula Student Driverless", "title": "Monocular Depth Perception", "tech": ["ROS", "Python", "OpenCV", "ArUco"], "details": "Several monocular depth approaches were evaluated; a homography-based one was chosen for robustness and low compute cost on the car. The camera is calibrated with four ArUco markers and the homography stored in a reusable YAML file. A ROS node subscribes to the car’s live pitch and roll and keeps the ground-plane projection valid while the car moves, localising cones in the vehicle frame and drawing a bird’s-eye view for monitoring.", "link": "https://github.com/DakshVakharia/Monocular-Depth-perception-for-Cones"}, "drone": {"org": "Upcoming", "title": "IDMP on a Drone for Site Inspection", "tech": ["IDMP", "Drone"], "details": "An upcoming project: taking IDMP from a fixed robot arm to a drone, for site inspection. Details will follow as the project starts.", "link": null}, "carbon": {"org": "Formula Student Electrical", "title": "Carbon Fibre Logger Housing", "tech": ["Autodesk Inventor", "Carbon fibre", "3D printing"], "details": "Enclosure designed in CAD and produced in carbon fibre, laminated over a 3D-printed mould.", "link": null}, "harness": {"org": "Formula Student Electrical", "title": "HV/LV Cable Harness", "tech": ["Autodesk Inventor", "HV/LV systems", "Crimping", "Soldering"], "details": "Complete high- and low-voltage harness: modelled in Autodesk Inventor Professional, then measured, cut, crimped, soldered and installed in the car with correct earthing.", "link": null}};
+
+  const overlay  = document.getElementById('modal-overlay');
+  const modalOrg   = document.getElementById('modal-org');
+  const modalTitle = document.getElementById('modal-title');
+  const modalTech  = document.getElementById('modal-tech');
+  const modalBody  = document.getElementById('modal-body');
+  const closeBtn   = document.getElementById('modal-close');
+
+  function openModal(id) {
+    const p = PROJECTS[id];
+    if (!p) return;
+    modalOrg.textContent   = p.org;
+    modalTitle.textContent = p.title;
+    modalTech.innerHTML    = p.tech.map(t => `<span class="modal-t">${t}</span>`).join('');
+    const gal = p.media
+      ? (p.media.length
+          ? `<div class="modal-gal">${p.media.map(m => `<figure><video src="${m.src}" controls muted loop playsinline preload="metadata"></video>${m.caption ? `<figcaption>${m.caption}</figcaption>` : ''}</figure>`).join('')}</div>`
+          : `<div class="modal-gal-empty">Videos of this work will appear here.</div>`)
+      : '';
+    modalBody.innerHTML    = gal + p.details
+      ? `<div style="font-size:14px;line-height:1.82;color:rgba(180,215,235,0.82);text-wrap:pretty;">${p.details}</div>${p.link ? `<a class="pj-link" style="display:inline-block;margin-top:16px;" href="${p.link}" target="_blank" rel="noopener">View on GitHub ↗</a>` : ''}`
+      : `<div class="modal-placeholder"><div class="modal-ph-icon">◎</div><div class="modal-ph-text">// details coming soon</div></div>`;
+    overlay.classList.add('open');
+  }
+
+  function closeModal() { overlay.classList.remove('open'); }
+
+  document.querySelectorAll('.pj-card[data-project]').forEach(card => {
+    card.addEventListener('click', e => {
+      if (e.target.closest('image-slot, a')) return;
+      openModal(card.dataset.project);
+    });
+  });
+
+  closeBtn.addEventListener('click', closeModal);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+})();
+</script>
+<script>
+(function() {
+  const ROLES = [{"per": "2024.11 → 2025.09", "org": "Mainfranken Racing", "title": "Formula Student — Electrical Team", "bul": ["Designed the data logger enclosure in CAD; built it in carbon fibre over a 3D-printed mould", "Designed the complete HV/LV wiring harness in Autodesk Inventor Professional", "Measured, cut, crimped, soldered and installed the harness with correct earthing"]}, {"per": "2025.10 → present", "org": "THWS", "title": "Student Tutor — C++ Programming", "bul": ["Weekly tutorials in C++ and object-oriented programming for mechatronics students", "Developing a 15-week OOP course: syllabus, lecture slides and worked code examples"]}, {"per": "2025.10 → present", "org": "Mainfranken Racing", "title": "Formula Student — Autonomous Driving", "bul": ["Selected a homography-based monocular depth approach for robustness and low compute cost", "Calibrated the camera with four ArUco markers and stored the homography in a reusable YAML file", "ROS node correcting the homography continuously from live pitch and roll", "Ground-plane object localisation and a bird's-eye view for real-time monitoring"]}, {"per": "2026.04 → present", "org": "ttz Kitzingen &amp; CERI, THWS", "title": "Research Assistant", "bul": ["Work on IDMP (Interactive Distance Field Mapping and Planning), a framework for safe human–robot collaboration developed in cooperation with UTS Sydney", "Work across the full pipeline: perception, motion and control", "Multi-camera RGB-D calibration and point-cloud fusion", "Ported IDMP to ROS2 for the 7-DoF Neura Maira 7 and tuned its motion policy", "Built a MuJoCo simulation of the manipulator and workbench on own initiative", "ROS integration and bring-up of the UR5e cell: robot, camera and gripper drivers, launch files, URDF", "Vision for robotics at CERI, THWS"]}];
+  const SKILLS = {"0": ["Autodesk Inventor", "3D printing", "Carbon fibre lamination"], "1": ["C++17"], "2": ["Python", "ROS", "OpenCV", "ArUco / ChArUco"], "3": ["C++17", "Python", "ROS", "ROS2", "RViz", "UR5e", "Neura Maira 7", "Driver bring-up", "Launch files", "YAML config", "URDF / xacro", "Shell scripting", "RMP", "CHOMP", "Distance-field avoidance", "Euclidean distance fields", "Octree / KD-tree", "Gaussian process regression", "GP distance fields", "YOLO", "PyTorch", "TensorFlow", "NumPy", "Roboflow", "Kalman filter tracking", "Re-identification", "Open3D", "PCL", "Trimesh", "Point-cloud fusion", "ArUco / ChArUco", "Multi-camera extrinsics", "MuJoCo", "Digital twin (RViz)", "Grippers", "Tactile sensors", "Linux", "Git"]};
+  const wrap = document.getElementById('traj-blocks');
+  const btns = [...document.querySelectorAll('.tw[data-i]')];
+  const order = [3,2,1,0];
+  wrap.innerHTML = order.map(i => { const r = ROLES[i]; return `<article class="traj-card" id="traj-b${i}"><div class="tc-top"><div><div class="tc-title">${r.title}</div><div class="tc-org">${r.org}</div></div><div class="tc-per">${r.per}</div></div><ul class="tc-list">${r.bul.map(b => `<li>${b}</li>`).join('')}</ul>${SKILLS[i] ? `<button class="tc-skills" type="button" data-i="${i}">Skills used →</button>` : ''}</article>`; }).join('');
+  const panel = document.getElementById('main-panel');
+  let litTimer;
+  wrap.addEventListener('click', e => {
+    const b = e.target.closest('.tc-skills'); if (!b) return;
+    const want = new Set(SKILLS[+b.dataset.i]);
+    const grid = document.querySelector('.sk-grid');
+    document.querySelectorAll('.sk-tag').forEach(t => t.classList.toggle('lit', want.has(t.dataset.k || t.textContent.trim())));
+    grid.classList.add('focus');
+    const sec = document.getElementById('skills');
+    panel.scrollTo({ top: sec.offsetTop - 48, behavior: 'smooth' });
+    clearTimeout(litTimer);
+    litTimer = setTimeout(() => { grid.classList.remove('focus'); document.querySelectorAll('.sk-tag.lit').forEach(t => t.classList.remove('lit')); }, 9000);
+  });
+  btns.forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.i;
+    btns.forEach(x => x.classList.toggle('on', x === b));
+    const el = document.getElementById('traj-b' + Math.min(i, 3));
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+    setTimeout(() => el.classList.remove('flash'), 1800);
+  }));
+})();
+</script>
+<script>
+(function() {
+  const map = document.querySelector('.traj-map');
+  const panel = document.getElementById('main-panel');
+  if (!map || !panel) return;
+  function setBleed() {
+    const d = map.getBoundingClientRect().left - panel.getBoundingClientRect().left;
+    map.style.setProperty('--bleed', Math.max(0, d) + 'px');
+    const r = panel.getBoundingClientRect().right - map.getBoundingClientRect().right - (panel.offsetWidth - panel.clientWidth);
+    map.style.setProperty('--bleed-r', Math.max(0, r) + 'px');
+  }
+  setBleed();
+  window.addEventListener('resize', setBleed);
+  if (window.ResizeObserver) new ResizeObserver(setBleed).observe(panel);
+})();
+</script>
+</body>
+</html>
