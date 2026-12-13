@@ -382,8 +382,9 @@
   
     /* ---- Ported from redesign: command bar, hero panel, role list, project filters ---- */
     .hx-badge { display: inline-flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ac); border: 1px solid var(--br); border-radius: 999px; padding: 5px 12px; margin-bottom: 14px; }
-    .hero-grid { display: grid; grid-template-columns: auto 460px; justify-content: start; gap: 48px; align-items: start; }
-    .hero-main { min-width: 0; zoom: 0.8; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 520px) 460px; justify-content: space-between; gap: 40px; align-items: start; }
+    .hero-main { min-width: 0; }
+    .hero-grid { padding-bottom: 90px; }
     .hx-btn { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 9px 14px; border-radius: 6px; cursor: pointer; border: 1px solid var(--br); }
     .hx-btn-primary { background: var(--ac); color: #03111a; border-color: var(--ac); font-weight: 600; }
     .hx-btn-ghost { background: none; color: var(--tx); }
@@ -1083,6 +1084,7 @@
   let W = 0, H = 0, DPR = 1, pts = [];
   const mouse = { x: -9999, y: -9999, active: false };
   let sweepAngle = 0;
+  let armJ = [];
   let tPhase = 0;
   const arm = { x: 0, y: 0, vx: 0, vy: 0, init: false };
   const trail = [];
@@ -1276,7 +1278,31 @@
       arm.y += arm.vy;
     }
 
-    const ik = solveTwoLinkIK(baseX, baseY, arm.x, arm.y, L1, L2);
+    // 4-link arm solved with FABRIK, warm-started from the previous pose
+    const lens = [0.31, 0.27, 0.24, 0.18].map(f => f * reach);
+    if (armJ.length !== lens.length + 1) {
+      armJ = [{ x: baseX, y: baseY }];
+      lens.forEach((l, i) => { const p = armJ[i]; armJ.push({ x: p.x - l * 0.35, y: p.y - l * 0.94 }); });
+    }
+    armJ[0] = { x: baseX, y: baseY };
+    for (let i = 1; i < armJ.length - 1; i++) armJ[i].y -= 3; // keep elbows up
+    let tx = arm.x, ty = arm.y;
+    const tdx = tx - baseX, tdy = ty - baseY, td = Math.hypot(tdx, tdy), maxR = reach * 0.97;
+    if (td > maxR) { tx = baseX + tdx / td * maxR; ty = baseY + tdy / td * maxR; }
+    for (let it = 0; it < 10; it++) {
+      armJ[armJ.length - 1] = { x: tx, y: ty };
+      for (let i = armJ.length - 2; i >= 0; i--) {
+        const a = armJ[i], b = armJ[i + 1], d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        armJ[i] = { x: b.x + (a.x - b.x) / d * lens[i], y: b.y + (a.y - b.y) / d * lens[i] };
+      }
+      armJ[0] = { x: baseX, y: baseY };
+      for (let i = 0; i < lens.length; i++) {
+        const a = armJ[i], b = armJ[i + 1], d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        armJ[i + 1] = { x: a.x + (b.x - a.x) / d * lens[i], y: Math.min(baseY, a.y + (b.y - a.y) / d * lens[i]) };
+      }
+    }
+    const nJ = armJ.length, eeP = armJ[nJ - 1], preP = armJ[nJ - 2];
+    const ik = { wx: eeP.x, wy: eeP.y, angle: Math.atan2(eeP.y - preP.y, eeP.x - preP.x) };
     if (!reducedMotion) {
       trail.push({ x: ik.wx, y: ik.wy });
       if (trail.length > 42) trail.shift();
@@ -1362,17 +1388,18 @@
       ctx.stroke();
     }
 
-    drawLink(baseX, baseY, ik.ex, ik.ey, 17);
-    drawLink(ik.ex, ik.ey, ik.wx, ik.wy, 12);
+    const linkW = [17, 14, 11, 9];
+    for (let i = 0; i < nJ - 1; i++) drawLink(armJ[i].x, armJ[i].y, armJ[i + 1].x, armJ[i + 1].y, linkW[i]);
 
     // Draw Articulated Joints
-    [[baseX, baseY, 22], [ik.ex, ik.ey, 17], [ik.wx, ik.wy, 13]].forEach(([jx, jy, jr], idx) => {
+    const jointR = [22, 18, 15, 13, 12];
+    armJ.map((j, i) => [j.x, j.y, jointR[i]]).forEach(([jx, jy, jr], idx) => {
       ctx.beginPath();
       ctx.arc(jx, jy, jr, 0, Math.PI * 2);
       ctx.fillStyle = isDark ? '#16181b' : '#ffffff';
       ctx.fill();
       ctx.lineWidth = 2.4;
-      ctx.strokeStyle = idx === 2 ? `rgba(${acRGB}, 0.75)` : `rgba(${baseRGB}, 0.42)`;
+      ctx.strokeStyle = idx === nJ - 1 ? `rgba(${acRGB}, 0.75)` : `rgba(${baseRGB}, 0.42)`;
       ctx.stroke();
 
       ctx.beginPath();
