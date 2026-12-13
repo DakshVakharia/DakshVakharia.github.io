@@ -123,7 +123,7 @@
     /* ═══════════════ MAIN ═══════════════ */
     .main-panel {
       flex: 1; height: 100vh; overflow-y: auto; overflow-x: hidden;
-      padding: 54px 58px 100px;
+      padding: 22px 58px 100px;
       scrollbar-width: thin; scrollbar-color: rgba(255,107,44,0.15) transparent;
     }
     .main-panel::-webkit-scrollbar { width: 2px; }
@@ -382,9 +382,8 @@
   
     /* ---- Ported from redesign: command bar, hero panel, role list, project filters ---- */
     .hx-badge { display: inline-flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ac); border: 1px solid var(--br); border-radius: 999px; padding: 5px 12px; margin-bottom: 14px; }
-    .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 28px; align-items: start; }
-    .hero-main { min-width: 0; }
-    .hx-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
+    .hero-grid { display: grid; grid-template-columns: auto 460px; justify-content: start; gap: 48px; align-items: start; }
+    .hero-main { min-width: 0; zoom: 0.8; }
     .hx-btn { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 9px 14px; border-radius: 6px; cursor: pointer; border: 1px solid var(--br); }
     .hx-btn-primary { background: var(--ac); color: #03111a; border-color: var(--ac); font-weight: 600; }
     .hx-btn-ghost { background: none; color: var(--tx); }
@@ -514,11 +513,7 @@
           <span class="hero-tag">Formula Student Driverless</span>
           <span class="hero-tag">Programming Tutor</span>
         </div>
-        <p class="about-p">This is just another AI-generated website to illustrate my work and skills.<br>I make software for robots, from perception to motion planning. I am a research assistant at <em>ttz Kitzingen</em> and CERI. I specialise in perception pipelines with <em>RGB-D cameras</em> and sensor fusion. I write <em>C++</em> every day and Python occasionally. I have some experience with programming, having been a tutor at my university for over a year, and with a number of robotics projects in ROS2. Looking for internships from <em>mid-February 2027</em>.</p>
-        <div class="hx-actions">
-          <button class="hx-btn hx-btn-ghost" type="button" data-nav="experience">Role Trajectory</button>
-          <button class="hx-btn hx-btn-ghost" type="button" id="hero-copy-email">Copy Email</button>
-        </div></div>
+        <p class="about-p">This is just another AI-generated website to illustrate my work and skills.<br>I make software for robots, from perception to motion planning. I am a research assistant at <em>ttz Kitzingen</em> and CERI. I specialise in perception pipelines with <em>RGB-D cameras</em> and sensor fusion. I write <em>C++</em> every day and Python occasionally. I have some experience with programming, having been a tutor at my university for over a year, and with a number of robotics projects in ROS2. Looking for internships from <em>mid-February 2027</em>.</p></div>
         <aside class="hp-panel" aria-label="Project previews">
           <button class="hp-head" type="button" data-nav="projects"><span>Explore projects</span><span class="hp-arrow">→</span></button>
           <div class="hp-grid">
@@ -1026,11 +1021,7 @@
   document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => {
     const el = document.getElementById(b.dataset.nav); if (el) scrollToEl(el);
   }));
-  const copyBtn = document.getElementById('hero-copy-email');
-  copyBtn.addEventListener('click', () => {
-    const done = () => { copyBtn.textContent = 'Copied ✓'; setTimeout(() => { copyBtn.textContent = 'Copy Email'; }, 1800); };
-    if (navigator.clipboard) navigator.clipboard.writeText('daksh.vakharia@study.thws.de').then(done, done); else done();
-  });
+
 
   function setActiveRole(i) {
     document.querySelectorAll('#traj-blocks .traj-card').forEach(c => c.classList.toggle('is-active', c.id === 'traj-b' + i));
@@ -1255,9 +1246,9 @@
 
     /* 4. Articulated 3-DOF Robotic Arm with Live IDMP Obstacle Avoidance */
     if (!reducedMotion) tPhase += 0.012;
-    const baseX = Math.max(W - 84, W * 0.86);
-    const baseY = H - 36;
-    const reach = Math.min(W * 0.44, H * 0.62, 460);
+    const baseX = Math.max(W - 130, W * 0.84);
+    const baseY = H - 46;
+    const reach = Math.min(W * 0.56, H * 0.86, 700);
     const L1 = reach * 0.54;
     const L2 = reach * 0.46;
 
@@ -1338,9 +1329,9 @@
     ctx.strokeStyle = `rgba(${baseRGB}, 0.28)`;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.arc(baseX, baseY, 18, Math.PI, 0);
-    ctx.lineTo(baseX + 24, baseY + 10);
-    ctx.lineTo(baseX - 24, baseY + 10);
+    ctx.arc(baseX, baseY, 34, Math.PI, 0);
+    ctx.lineTo(baseX + 46, baseY + 20);
+    ctx.lineTo(baseX - 46, baseY + 20);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -1350,9 +1341,9 @@
       const a = Math.atan2(y2 - y1, x2 - x1);
       const nx = -Math.sin(a) * w;
       const ny = Math.cos(a) * w;
-      ctx.strokeStyle = `rgba(${baseRGB}, 0.28)`;
-      ctx.fillStyle = `rgba(${baseRGB}, 0.05)`;
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = `rgba(${baseRGB}, 0.42)`;
+      ctx.fillStyle = `rgba(${baseRGB}, 0.1)`;
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(x1 + nx, y1 + ny);
       ctx.lineTo(x2 + nx * 0.72, y2 + ny * 0.72);
@@ -1371,33 +1362,33 @@
       ctx.stroke();
     }
 
-    drawLink(baseX, baseY, ik.ex, ik.ey, 8);
-    drawLink(ik.ex, ik.ey, ik.wx, ik.wy, 6);
+    drawLink(baseX, baseY, ik.ex, ik.ey, 17);
+    drawLink(ik.ex, ik.ey, ik.wx, ik.wy, 12);
 
     // Draw Articulated Joints
-    [[baseX, baseY, 11], [ik.ex, ik.ey, 9], [ik.wx, ik.wy, 7]].forEach(([jx, jy, jr], idx) => {
+    [[baseX, baseY, 22], [ik.ex, ik.ey, 17], [ik.wx, ik.wy, 13]].forEach(([jx, jy, jr], idx) => {
       ctx.beginPath();
       ctx.arc(jx, jy, jr, 0, Math.PI * 2);
       ctx.fillStyle = isDark ? '#16181b' : '#ffffff';
       ctx.fill();
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 2.4;
       ctx.strokeStyle = idx === 2 ? `rgba(${acRGB}, 0.75)` : `rgba(${baseRGB}, 0.42)`;
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(jx, jy, 2.5, 0, Math.PI * 2);
+      ctx.arc(jx, jy, 4, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(${acRGB}, 0.7)`;
       ctx.fill();
     });
 
     // End-effector Parallel Gripper Jaws
-    const gx = ik.wx + Math.cos(ik.angle) * 20;
-    const gy = ik.wy + Math.sin(ik.angle) * 20;
+    const gx = ik.wx + Math.cos(ik.angle) * 40;
+    const gy = ik.wy + Math.sin(ik.angle) * 40;
     const perpX = -Math.sin(ik.angle);
     const perpY = Math.cos(ik.angle);
-    const jawSpread = avoiding ? 10 : 6 + Math.sin(tPhase * 2.5) * 2.5;
-    ctx.strokeStyle = `rgba(${acRGB}, 0.65)`;
-    ctx.lineWidth = 1.6;
+    const jawSpread = avoiding ? 19 : 11 + Math.sin(tPhase * 2.5) * 4;
+    ctx.strokeStyle = `rgba(${acRGB}, 0.75)`;
+    ctx.lineWidth = 2.8;
     ctx.beginPath();
     ctx.moveTo(ik.wx + perpX * jawSpread, ik.wy + perpY * jawSpread);
     ctx.lineTo(gx + perpX * jawSpread, gy + perpY * jawSpread);
@@ -1406,12 +1397,12 @@
     ctx.stroke();
 
     // Live Telemetry Tag near End-Effector
-    ctx.font = '600 10px "JetBrains Mono", monospace';
+    ctx.font = '600 12px "JetBrains Mono", monospace';
     ctx.fillStyle = avoiding ? `rgba(${acRGB}, 0.72)` : `rgba(${okRGB}, 0.68)`;
     const tagText = avoiding
       ? `IDMP AVOID · d=${Math.round(mDist)}px`
       : `EE [${Math.round(ik.wx)}, ${Math.round(ik.wy)}]`;
-    ctx.fillText(tagText, ik.wx + 14, ik.wy - 12);
+    ctx.fillText(tagText, ik.wx + 24, ik.wy - 20);
 
     if (!reducedMotion) requestAnimationFrame(drawField);
   }
