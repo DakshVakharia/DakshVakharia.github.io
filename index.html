@@ -382,13 +382,23 @@
   
     /* ---- Ported from redesign: command bar, hero panel, role list, project filters ---- */
     .hx-badge { display: inline-flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ac); border: 1px solid var(--br); border-radius: 999px; padding: 5px 12px; margin-bottom: 14px; }
-    .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 28px; align-items: start; }
     .hero-main { min-width: 0; }
     .hx-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
     .hx-btn { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 9px 14px; border-radius: 6px; cursor: pointer; border: 1px solid var(--br); }
     .hx-btn-primary { background: var(--ac); color: #03111a; border-color: var(--ac); font-weight: 600; }
     .hx-btn-ghost { background: none; color: var(--tx); }
     .hx-btn:hover { filter: brightness(1.12); }
+    .hp-panel { border: 1px solid var(--br); border-radius: 10px; padding: 12px; background: rgba(24,26,29,0.6); }
+    .hp-head { display: flex; justify-content: space-between; align-items: center; width: 100%; background: none; border: 0; padding: 2px 4px 10px; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--ac); }
+    .hp-arrow { transition: transform .2s; }
+    .hp-head:hover .hp-arrow { transform: translateX(4px); }
+    .hp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .hp-tile { position: relative; aspect-ratio: 16 / 10; padding: 0; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; overflow: hidden; background: #000; cursor: pointer; }
+    .hp-tile video, .hp-tile img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform .3s; }
+    .hp-tile:hover { border-color: var(--ac); }
+    .hp-tile:hover video, .hp-tile:hover img { transform: scale(1.04); }
+    .hp-lab { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 6px; text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #f2efe9; background: linear-gradient(transparent, rgba(0,0,0,0.85)); }
     .hs-panel { border: 1px solid var(--br); border-radius: 10px; padding: 16px; background: rgba(24,26,29,0.6); }
     .hs-row { display: flex; justify-content: space-between; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.09); }
     .hs-k { color: var(--td); }
@@ -506,17 +516,17 @@
         </div>
         <p class="about-p">This is just another AI-generated website to illustrate my work and skills.<br>I make software for robots, from perception to motion planning. I am a research assistant at <em>ttz Kitzingen</em> and CERI. I specialise in perception pipelines with <em>RGB-D cameras</em> and sensor fusion. I write <em>C++</em> every day and Python occasionally. I have some experience with programming, having been a tutor at my university for over a year, and with a number of robotics projects in ROS2. Looking for internships from <em>mid-February 2027</em>.</p>
         <div class="hx-actions">
-          <button class="hx-btn hx-btn-primary" type="button" data-nav="projects">Explore Projects →</button>
           <button class="hx-btn hx-btn-ghost" type="button" data-nav="experience">Role Trajectory</button>
           <button class="hx-btn hx-btn-ghost" type="button" id="hero-copy-email">Copy Email</button>
         </div></div>
-        <aside class="hs-panel" aria-label="Engineering overview">
-          <div class="hs-row"><span class="hs-k">Degree</span><span class="hs-v">B.Eng. Mechatronics (2.28)</span></div>
-          <div class="hs-row"><span class="hs-k">Core stack</span><span class="hs-v">C++17 · Python · ROS / ROS2</span></div>
-          <div class="hs-row"><span class="hs-k">Robots</span><span class="hs-v">UR5e · Neura Maira 7 · FS car</span></div>
-          <div class="hs-row"><span class="hs-k">Sim bench</span><span class="hs-v">MuJoCo (120 fps C++ EGL)</span></div>
-          <div class="hs-row"><span class="hs-k">Location</span><span class="hs-v">Schweinfurt, Germany</span></div>
-          <div class="hs-tags"><span class="hs-tag">IDMP</span><span class="hs-tag">RGB-D Fusion</span><span class="hs-tag">Monocular Depth</span><span class="hs-tag">Formula Student</span></div>
+        <aside class="hp-panel" aria-label="Project previews">
+          <button class="hp-head" type="button" data-nav="projects"><span>Explore projects</span><span class="hp-arrow">→</span></button>
+          <div class="hp-grid">
+            <button class="hp-tile" type="button" data-open-card="idmp"><video src="media/idmp-repel.mp4" autoplay muted loop playsinline preload="metadata"></video><span class="hp-lab">IDMP · cobot repels a person</span></button>
+            <button class="hp-tile" type="button" data-open-card="conesim"><video src="media/cone-default.mp4" autoplay muted loop playsinline preload="metadata"></video><span class="hp-lab">ConeVision · simulated track</span></button>
+            <button class="hp-tile" type="button" data-open-card="mono"><img src="media/mono-depth-bev.jpg" alt="" loading="lazy"><span class="hp-lab">Monocular depth · cone plot</span></button>
+            <button class="hp-tile" type="button" data-open-card="cobotsim"><img src="media/cobot-sim.jpg" alt="" loading="lazy"><span class="hp-lab">MuJoCo · cobot workbench</span></button>
+          </div>
         </aside></div>
       </div>
     </section>
@@ -1029,6 +1039,9 @@
     const on = e.currentTarget.closest('.traj').classList.toggle('show-all');
     e.currentTarget.textContent = on ? 'Focus selected role' : 'Show all roles (5)';
   });
+  document.querySelectorAll('[data-open-card]').forEach(t => t.addEventListener('click', () => {
+    const c = document.querySelector('.pj-card[data-project="' + t.dataset.openCard + '"]'); if (c) c.click();
+  }));
   const wrap = document.getElementById('traj-blocks');
   const btns = [...document.querySelectorAll('.tw[data-i]')];
   const order = [4,3,2,1,0];
