@@ -389,15 +389,15 @@
     .hx-btn-primary { background: var(--ac); color: #03111a; border-color: var(--ac); font-weight: 600; }
     .hx-btn-ghost { background: none; color: var(--tx); }
     .hx-btn:hover { filter: brightness(1.12); }
-    .hp-panel { border: 1px solid var(--br); border-radius: 10px; padding: 10px 12px 12px; background: rgba(24,26,29,0.6); }
+    .hp-panel { display: block; width: 100%; text-align: left; cursor: pointer; font: inherit; color: inherit; transition: border-color .2s, transform .2s; border: 1px solid var(--br); border-radius: 10px; padding: 10px 12px 12px; background: rgba(24,26,29,0.6); }
     .hp-head { display: flex; justify-content: space-between; align-items: center; width: 100%; background: none; border: 0; padding: 2px 4px 10px; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--ac); }
     .hp-arrow { transition: transform .2s; }
-    .hp-head:hover .hp-arrow { transform: translateX(4px); }
+    .hp-panel:hover .hp-arrow { transform: translateX(4px); }
     .hp-grid { display: flex; gap: 8px; }
-    .hp-tile { position: relative; min-width: 0; padding: 0; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; overflow: hidden; background: #000; cursor: pointer; }
+    .hp-tile { display: block; position: relative; min-width: 0; padding: 0; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; overflow: hidden; background: #000; cursor: pointer; }
     .hp-tile video, .hp-tile img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform .3s; }
-    .hp-tile:hover { border-color: var(--ac); }
-    .hp-tile:hover video, .hp-tile:hover img { transform: scale(1.04); }
+    .hp-panel:hover { border-color: var(--ac); }
+    .hp-panel:hover video, .hp-panel:hover img { transform: scale(1.04); }
     .hp-lab { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 6px; text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #f2efe9; background: linear-gradient(transparent, rgba(0,0,0,0.85)); }
     .hs-panel { border: 1px solid var(--br); border-radius: 10px; padding: 16px; background: rgba(24,26,29,0.6); }
     .hs-row { display: flex; justify-content: space-between; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.09); }
@@ -515,13 +515,13 @@
           <span class="hero-tag">Programming Tutor</span>
         </div>
         <p class="about-p">This site shows my work and projects. Go ahead, try to touch the robot arm. I write that kind of software for real robots, from perception to motion planning.<br>I am a research assistant at <em>ttz Kitzingen</em> and CERI, where I build perception pipelines with <em>RGB-D cameras</em> and sensor fusion. I write <em>C++</em> every day and Python when it is the quicker tool. I have tutored programming at my university for over a year and worked on several robotics projects in ROS2. Looking for internships from <em>mid-February 2027</em>.</p></div>
-        <aside class="hp-panel" aria-label="Project previews">
-          <button class="hp-head" type="button" data-nav="projects"><span>Explore projects</span><span class="hp-arrow">→</span></button>
-          <div class="hp-grid">
-            <button class="hp-tile" type="button" data-open-card="idmp" style="flex: 1.778 1 0; aspect-ratio: 1.778;"><video src="media/idmp-repel.mp4" autoplay muted loop playsinline preload="metadata"></video><span class="hp-lab">IDMP · repulsion</span></button>
-            <button class="hp-tile" type="button" data-open-card="conesim" style="flex: 2.778 1 0; aspect-ratio: 2.778;"><video src="media/cone-pipeline-tilt-off.mp4" autoplay muted loop playsinline preload="metadata"></video><span class="hp-lab">ConeVision · sim + BEV plot</span></button>
-          </div>
-        </aside></div>
+        <button class="hp-panel" type="button" data-nav="projects" aria-label="Explore projects">
+          <span class="hp-head"><span>Explore projects</span><span class="hp-arrow">→</span></span>
+          <span class="hp-grid">
+            <span class="hp-tile" style="flex: 1.778 1 0; aspect-ratio: 1.778;"><video src="media/idmp-repel.mp4" autoplay muted loop playsinline preload="metadata"></video><span class="hp-lab">IDMP · repulsion</span></span>
+            <span class="hp-tile" style="flex: 2.778 1 0; aspect-ratio: 2.778;"><video src="media/cone-pipeline-tilt-off.mp4" autoplay muted loop playsinline preload="metadata"></video><span class="hp-lab">ConeVision · sim + BEV plot</span></span>
+          </span>
+        </button></div>
       </div>
     </section>
 
