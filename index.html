@@ -1265,7 +1265,7 @@
     const mdy = arm.y - mouse.y;
     const mDist = Math.hypot(mdx, mdy);
     const safeR = 210;
-    const avoiding = mouse.active && mDist < safeR;
+    let avoiding = mouse.active && mDist < safeR;
     if (avoiding && mDist > 1) {
       const push = Math.pow((safeR - mDist) / safeR, 1.6) * 26;
       fx += (mdx / mDist) * push;
@@ -1300,6 +1300,23 @@
         const a = armJ[i], b = armJ[i + 1], d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
         armJ[i + 1] = { x: a.x + (b.x - a.x) / d * lens[i], y: Math.min(baseY, a.y + (b.y - a.y) / d * lens[i]) };
       }
+    }
+    // IDMP-style clearance on every joint: push joints out of the cursor's distance field
+    let minJD = Infinity;
+    if (mouse.active) {
+      for (let i = 1; i < armJ.length; i++) {
+        const j = armJ[i], dx = j.x - mouse.x, dy = j.y - mouse.y, d = Math.hypot(dx, dy);
+        minJD = Math.min(minJD, d);
+        if (d < safeR && d > 1 && !reducedMotion) {
+          const k = Math.pow((safeR - d) / safeR, 1.5) * 34;
+          j.x += dx / d * k; j.y += dy / d * k;
+        }
+      }
+      for (let i = 0; i < lens.length; i++) {
+        const a = armJ[i], b = armJ[i + 1], d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        armJ[i + 1] = { x: a.x + (b.x - a.x) / d * lens[i], y: Math.min(baseY, a.y + (b.y - a.y) / d * lens[i]) };
+      }
+      if (minJD < safeR) avoiding = true;
     }
     const nJ = armJ.length, eeP = armJ[nJ - 1], preP = armJ[nJ - 2];
     const ik = { wx: eeP.x, wy: eeP.y, angle: Math.atan2(eeP.y - preP.y, eeP.x - preP.x) };
@@ -1341,8 +1358,7 @@
 
       if (avoiding) {
         ctx.beginPath();
-        ctx.moveTo(mouse.x, mouse.y);
-        ctx.lineTo(ik.wx, ik.wy);
+        armJ.slice(1).forEach(j => { if (Math.hypot(j.x - mouse.x, j.y - mouse.y) < safeR) { ctx.moveTo(mouse.x, mouse.y); ctx.lineTo(j.x, j.y); } });
         ctx.strokeStyle = `rgba(${acRGB}, 0.45)`;
         ctx.setLineDash([3, 4]);
         ctx.stroke();
@@ -1427,7 +1443,7 @@
     ctx.font = '600 12px "JetBrains Mono", monospace';
     ctx.fillStyle = avoiding ? `rgba(${acRGB}, 0.72)` : `rgba(${okRGB}, 0.68)`;
     const tagText = avoiding
-      ? `IDMP AVOID · d=${Math.round(mDist)}px`
+      ? `IDMP AVOID · d=${Math.round(Math.min(mDist, minJD))}px`
       : `EE [${Math.round(ik.wx)}, ${Math.round(ik.wy)}]`;
     ctx.fillText(tagText, ik.wx + 24, ik.wy - 20);
 
