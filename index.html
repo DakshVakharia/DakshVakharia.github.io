@@ -14,7 +14,7 @@
     (function () {
       var t = null;
       try { t = localStorage.getItem('theme'); } catch (e) {}
-      if (t !== 'light' && t !== 'dark') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      if (t !== 'light' && t !== 'dark') t = 'light';
       document.documentElement.setAttribute('data-theme', t);
     })();
   </script>
@@ -26,15 +26,15 @@
     /* ── Theme tokens: sage green. Light is the default; dark is set via data-theme or the OS preference ── */
     :root {
       color-scheme: light;
-      --bg:  #eef3ea;       --bg-rgb:   238,243,234;
-      --card-rgb: 251,253,249;
+      --bg:  #dfeada;       --bg-rgb:   223,234,218;
+      --card-rgb: 241,248,237;
       --ink-rgb:  30,52,40;
       --tx:  #1d2b22;       --tx-rgb:   29,43,34;
       --tm-rgb:   31,52,40;
       --td-rgb:   38,62,48;
       --ac:  #326a4a;       --ac-rgb:   50,106,74;
       --hi:  #10261a;       --on-ac:    #ffffff;
-      --vbg: #dce6d8;
+      --vbg: #cddfc8;
       --sh-rgb: 40,64,50;   --sh-a: 0.22;
       --ac2: rgba(var(--ac-rgb),0.5);
       --ag:  rgba(var(--ac-rgb),0.16);
@@ -461,6 +461,7 @@
     .pj-card.pj-hidden { display: none; }
     .pj-case { display: grid; gap: 8px; margin: 0 0 16px; font-size: 13.5px; line-height: 1.6; color: rgba(var(--tm-rgb),0.85); }
     .pj-case span { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--ac); margin-right: 8px; }
+    @media (max-width: 1340px) { .hero-grid { grid-template-columns: 1fr; padding-bottom: 40px; } .hp-panel { max-width: 640px; } }
     @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .traj-blocks { grid-template-columns: 1fr; } }
       @media (max-width: 900px) { .traj { grid-template-columns: 1fr; } .traj-map { grid-column: 1; grid-row: auto; height: 520px; } .traj-hint, .traj-side { grid-column: 1; grid-row: auto; } }
   </style>
@@ -1529,11 +1530,6 @@
     window.dispatchEvent(new Event('themechange'));
   }
   if (btn) btn.addEventListener('click', function () { set(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light', true); });
-  var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
-  if (mq && mq.addEventListener) mq.addEventListener('change', function (e) {
-    var saved = null; try { saved = localStorage.getItem('theme'); } catch (x) {}
-    if (!saved) set(e.matches ? 'dark' : 'light', false);
-  });
   paint();
 })();
 </script>
